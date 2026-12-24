@@ -111,6 +111,8 @@ function speak(text){
 
   speechSynthesis.speak(u);
 }
+
+</html>
 async function answer(raw){
   const q=raw.toLowerCase().trim();
   heard.textContent=raw;
@@ -193,4 +195,3 @@ document.getElementById('send').onclick=()=>{const v=document.getElementById('ty
 document.getElementById('typed').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click();});
 </script>
 </body>
-</html>
