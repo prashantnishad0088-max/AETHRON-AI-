@@ -113,69 +113,128 @@ function speak(text){
 }
 
 </html>
-async function answer(raw){
-  const q=raw.toLowerCase().trim();
-  heard.textContent=raw;
+function addMessage(text, sender) {
+  const messages = document.getElementById('messages');
 
-  const isEnglish=language.value==='en-IN';
-  let a='';
+  const bubble = document.createElement('div');
 
-  if(/समय|टाइम|time|what time/.test(q)){
-    a=isEnglish
-      ? 'The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})
-      : 'अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'});
+  bubble.style.maxWidth = '85%';
+  bubble.style.padding = '12px 16px';
+  bubble.style.borderRadius = '16px';
+  bubble.style.lineHeight = '1.7';
+  bubble.style.overflowWrap = 'anywhere';
+
+  if (sender === 'user') {
+    bubble.style.alignSelf = 'flex-end';
+    bubble.style.background = '#343541';
+    bubble.style.color = 'white';
+  } else {
+    bubble.style.alignSelf = 'flex-start';
+    bubble.style.background = '#303030';
+    bubble.style.color = 'white';
+  }
+
+  bubble.innerHTML = DOMPurify.sanitize(marked.parse(text));
+  messages.appendChild(bubble);
+
+  const chat = document.getElementById('chatArea');
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function answer(raw) {
+  const message = raw.trim();
+  if (!message) return;
+
+  addMessage(message, 'user');
+
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.remove();
+
+  const q = message.toLowerCase();
+  const isEnglish = language.value === 'en-IN';
+  let a = '';
+
+  if (/समय|टाइम|time|what time/.test(q)) {
+    a = isEnglish
+      ? 'The time is ' + new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})
+      : 'अभी समय है ' + new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'});
+
+    addMessage(a, 'ai');
     speak(a);
     return;
   }
 
-  if(/तारीख|दिनांक|date|today/.test(q)){
-    a=isEnglish
-      ? 'Today is '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
-      : 'आज '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।';
+  if (/तारीख|दिनांक|date|today/.test(q)) {
+    a = isEnglish
+      ? 'Today is ' + new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+      : 'आज ' + new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) + ' है।';
+
+    addMessage(a, 'ai');
     speak(a);
     return;
   }
 
-  if(/यूट्यूब|youtube/.test(q)){
-    speak(isEnglish?'Opening YouTube.':'यूट्यूब खोल रही हूँ।');
-    setTimeout(()=>window.open('https://m.youtube.com','_blank'),500);
+  if (/यूट्यूब|youtube/.test(q)) {
+    a = isEnglish ? 'Opening YouTube.' : 'यूट्यूब खोल रही हूँ।';
+    addMessage(a, 'ai');
+    speak(a);
+    setTimeout(() => window.open('https://m.youtube.com','_blank'), 500);
     return;
   }
 
-  if(/गूगल|google/.test(q)){
-    speak(isEnglish?'Opening Google.':'गूगल खोल रही हूँ।');
-    setTimeout(()=>window.open('https://www.google.com','_blank'),500);
+  if (/गूगल|google/.test(q)) {
+    a = isEnglish ? 'Opening Google.' : 'गूगल खोल रही हूँ।';
+    addMessage(a, 'ai');
+    speak(a);
+    setTimeout(() => window.open('https://www.google.com','_blank'), 500);
     return;
   }
 
-  reply.textContent=isEnglish?'Thinking...':'सोच रही हूँ...';
+  const messages = document.getElementById('messages');
+  const loading = document.createElement('div');
 
-  try{
-    const response=await fetch(
+  loading.textContent = isEnglish
+    ? 'ALEXA is thinking...'
+    : 'ALEXA सोच रही है...';
+
+  loading.style.alignSelf = 'flex-start';
+  loading.style.color = '#aaa';
+
+  messages.appendChild(loading);
+
+  try {
+    const response = await fetch(
       'https://old-leaf-4c80.prashantzxavnuu.workers.dev',
       {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:raw})
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({message: message})
       }
     );
 
-    const data=await response.json();
+    const data = await response.json();
 
-    if(!response.ok) throw new Error(data.error||'AI request failed');
+    if (!response.ok) throw new Error(data.error || 'AI request failed');
+    if (!data.reply) throw new Error('Empty AI response');
 
-    if(!data.reply) throw new Error('AI response was empty');
+    loading.remove();
 
+    addMessage(data.reply, 'ai');
     speak(data.reply);
 
-  }catch(error){
-    speak(isEnglish
-      ? 'Sorry, I could not connect to my AI. Please try again.'
-      : 'माफ़ करना, अभी AI से कनेक्शन नहीं हो पाया। दोबारा कोशिश करो।');
+  } catch (error) {
+    loading.remove();
+
+    a = isEnglish
+      ? 'Sorry, connection failed. Please try again.'
+      : 'माफ़ करना, कनेक्शन नहीं हो पाया। दोबारा कोशिश करो।';
+
+    addMessage(a, 'ai');
+    speak(a);
+
     console.error(error);
   }
 }
- 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec;
 if(SR){
