@@ -66,12 +66,20 @@ const orb=document.getElementById('orb');
 const language=document.getElementById('language');
 
 function speak(text){
-  reply.innerHTML = marked.parse(text);
+  reply.innerHTML = DOMPurify.sanitize(marked.parse(text));
+
   if(!('speechSynthesis' in window)) return;
+
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang=language.value;
-  u.rate=0.95; u.pitch=1;
+
+  const u = new SpeechSynthesisUtterance(
+    reply.innerText
+  );
+
+  u.lang = language.value;
+  u.rate = 0.95;
+  u.pitch = 1;
+
   speechSynthesis.speak(u);
 }
 async function answer(raw){
