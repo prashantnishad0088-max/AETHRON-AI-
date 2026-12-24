@@ -231,7 +231,13 @@ if(SR){
 }
 document.getElementById('listen').onclick=()=>{if(rec){try{rec.lang=language.value;rec.start();}catch(e){reply.textContent='माइक पहले से चालू है।';}}};
 document.getElementById('stop').onclick=()=>{if(rec)rec.stop();if('speechSynthesis'in window)speechSynthesis.cancel();orb.classList.remove('listening');};
-document.getElementById('send').onclick=()=>{const v=document.getElementById('typed').value.trim();if(v)answer(v);};
+document.getElementById('send').onclick=()=>{
+  const v=document.getElementById('typed').value.trim();
+  if(v){
+    answer(v);
+    document.getElementById('typed').value='';
+  }
+};
 document.getElementById('typed').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click();});
 </script>
 </body>
