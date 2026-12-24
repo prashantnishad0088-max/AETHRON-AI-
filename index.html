@@ -32,33 +32,63 @@
 </head>
 <body>
 <main>
-  <div class="tag">YOUR PERSONAL ASSISTANT</div>
-  <h1>ALEXA</h1>
-  <p class="sub">नमस्ते! मैं तुम्हारी शुरुआती AI Assistant हूँ।</p>
-  <div class="orb" id="orb"><span>✦</span></div>
-  <label class="small" for="language">भाषा / Language</label>
-  <select id="language" style="width:100%;padding:12px;border-radius:12px;margin:8px 0;background:#111b32;color:white;border:1px solid #64739a;font-size:16px">
-    <option value="hi-IN">हिंदी (Hindi)</option>
-    <option value="en-IN">English (India)</option>
-  </select>
-  <button id="listen">🎙️ बोलने के लिए दबाओ</button>
-  <button id="stop">आवाज़ बंद करो</button>
 
-  <section class="panel">
-    <div class="label">तुमने कहा</div>
-    <div id="heard">अभी कोई कमांड नहीं मिली।</div>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:12px 5px;border-bottom:1px solid #444">
+    <h1 style="margin:0;font-size:24px;letter-spacing:1px">✦ ALEXA</h1>
+
+    <select id="language" style="width:115px;padding:9px;border-radius:10px;background:#303030;color:white;border:1px solid #555">
+      <option value="hi-IN">हिंदी</option>
+      <option value="en-IN">English</option>
+    </select>
+  </header>
+
+  <div id="orb" style="display:none"></div>
+
+  <section id="chatArea" style="flex:1;padding:20px 5px;overflow-y:auto">
+
+    <div style="text-align:center;margin:70px 0">
+      <h2>नमस्ते! 👋</h2>
+      <p style="color:#aaa">मैं ALEXA हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?</p>
+    </div>
+
+    <div class="panel" style="display:none">
+      <div class="label">तुमने कहा</div>
+      <div id="heard"></div>
+    </div>
+
+    <div class="panel" style="margin-top:15px">
+      <div class="label">ALEXA</div>
+      <div id="reply">मैं तैयार हूँ। मुझसे कुछ भी पूछ सकते हो।</div>
+    </div>
+
   </section>
-  <section class="panel">
-    <div class="label">ALEXA का जवाब</div>
-    <div id="reply">मैं तैयार हूँ। माइक बटन दबाकर बोलो।</div>
+
+  <section style="padding:10px 0;border-top:1px solid #444">
+
+    <input id="typed" placeholder="ALEXA से कुछ भी पूछें..." style="margin:0;padding:15px;border-radius:15px">
+
+    <div style="display:flex;gap:8px;margin-top:9px">
+
+      <button id="listen" style="flex:1;background:#444;color:white">
+        🎙️ Mic
+      </button>
+
+      <button id="send" style="flex:2;background:#7770ed;color:white">
+        भेजें ➤
+      </button>
+
+      <button id="stop" style="flex:1;margin:0;background:#444;color:white">
+        ■
+      </button>
+
+    </div>
+
+    <p style="text-align:center;color:#888;font-size:11px">
+      ALEXA AI Assistant • Powered by AI
+    </p>
+
   </section>
-  <section class="panel">
-    <div class="label">टाइप करके भी पूछ सकते हो</div>
-    <input id="typed" placeholder="अपना सवाल यहाँ लिखो">
-    <button id="send">भेजें</button>
-  </section>
-  <p class="hint"><b>आज़माकर देखो / Try:</b> “नमस्ते” / “Hello”, “समय बताओ” / “Tell me the time”, “आज की तारीख बताओ” / “What's today's date?”, “यूट्यूब खोलो” / “Open YouTube”, “गूगल खोलो” / “Open Google”, “पढ़ाई में मदद करो” / “Help me study”.</p>
-  <p class="small">यह शुरुआती ब्राउज़र प्रोटोटाइप है। अभी यह सीमित कमांड समझता है; यह अभी ChatGPT-जैसा ऑनलाइन AI या लगातार सुनने वाला wake-word सिस्टम नहीं है।</p>
+
 </main>
 <script>
 const heard=document.getElementById('heard'), reply=document.getElementById('reply');
