@@ -72,41 +72,68 @@ function speak(text){
   u.rate=0.95; u.pitch=1;
   speechSynthesis.speak(u);
 }
-function answer(raw){
+async function answer(raw){
   const q=raw.toLowerCase().trim();
   heard.textContent=raw;
+
+  const isEnglish=language.value==='en-IN';
   let a='';
-  const isEnglish = language.value === 'en-IN';
 
-  if(/नमस्ते|हेलो|hello|hi\b|hey/.test(q))
-    a=isEnglish ? 'Hello! I am ALEXA. How can I help you?' : 'नमस्ते! मैं ALEXA हूँ। बताओ, मैं क्या मदद करूँ?';
-  else if(/समय|टाइम|time|what time/.test(q))
-    a=isEnglish ? 'The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+'.'
-      : 'अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+'.';
-  else if(/तारीख|दिनांक|date|आज कौन|today/.test(q))
-    a=isEnglish ? 'Today is '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'
+  if(/समय|टाइम|time|what time/.test(q)){
+    a=isEnglish
+      ? 'The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})
+      : 'अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'});
+    speak(a);
+    return;
+  }
+
+  if(/तारीख|दिनांक|date|today/.test(q)){
+    a=isEnglish
+      ? 'Today is '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
       : 'आज '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।';
-  else if(/यूट्यूब|youtube/.test(q)){
-    a=isEnglish ? 'Opening YouTube.' : 'यूट्यूब खोल रही हूँ।';
-    speak(a); setTimeout(()=>window.open('https://m.youtube.com','_blank'),500); return;
+    speak(a);
+    return;
   }
-  else if(/गूगल|google|सर्च|search/.test(q)){
-    a=isEnglish ? 'Opening Google.' : 'गूगल खोल रही हूँ।';
-    speak(a); setTimeout(()=>window.open('https://www.google.com','_blank'),500); return;
-  }
-  else if(/पढ़ाई|स्टडी|study|होमवर्क|homework/.test(q))
-    a=isEnglish ? 'Sure! Tell me your subject and question. I can help explain it.'
-      : 'ज़रूर! अपना विषय और सवाल बताओ। मैं उसे आसान हिंदी में समझाने में मदद करूँगी।';
-  else if(/तुम्हारा नाम|नाम क्या|your name|who are you/.test(q))
-    a=isEnglish ? 'My name is ALEXA.' : 'मेरा नाम ALEXA है।';
-  else if(/धन्यवाद|थैंक|thank you|thanks/.test(q))
-    a=isEnglish ? 'You are welcome!' : 'तुम्हारा स्वागत है!';
-  else
-    a=isEnglish ? 'I heard you, but this command is not in my basic command list yet. Try time, date, study, Google or YouTube.'
-      : 'मैंने तुम्हारी बात सुनी, लेकिन अभी यह कमांड मेरी शुरुआती सूची में नहीं है। फिलहाल समय, तारीख, पढ़ाई, गूगल और यूट्यूब वाली कमांड आज़माओ।';
-  speak(a);
-}
 
+  if(/यूट्यूब|youtube/.test(q)){
+    speak(isEnglish?'Opening YouTube.':'यूट्यूब खोल रही हूँ।');
+    setTimeout(()=>window.open('https://m.youtube.com','_blank'),500);
+    return;
+  }
+
+  if(/गूगल|google/.test(q)){
+    speak(isEnglish?'Opening Google.':'गूगल खोल रही हूँ।');
+    setTimeout(()=>window.open('https://www.google.com','_blank'),500);
+    return;
+  }
+
+  reply.textContent=isEnglish?'Thinking...':'सोच रही हूँ...';
+
+  try{
+    const response=await fetch(
+      'https://old-leaf-4c80.prashantzxavnuu.workers.dev',
+      {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:raw})
+      }
+    );
+
+    const data=await response.json();
+
+    if(!response.ok) throw new Error(data.error||'AI request failed');
+
+    if(!data.reply) throw new Error('AI response was empty');
+
+    speak(data.reply);
+
+  }catch(error){
+    speak(isEnglish
+      ? 'Sorry, I could not connect to my AI. Please try again.'
+      : 'माफ़ करना, अभी AI से कनेक्शन नहीं हो पाया। दोबारा कोशिश करो।');
+    console.error(error);
+  }
+}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec;
 if(SR){
