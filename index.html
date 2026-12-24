@@ -32,35 +32,13 @@
 </head>
 <body>
 <main>
-  <header style="display:flex;justify-content:space-between;align-items:center;padding:12px 5px;border-bottom:1px solid #444">
-    <h1 style="margin:0;font-size:24px;letter-spacing:1px">✦ ALEXA</h1>
+ <section id="chatArea" style="flex:1;padding:20px 5px;overflow-y:auto">  <div id="messages" style="display:flex;flex-direction:column;gap:15px"><div id="welcome" style="text-align:center;margin:70px 0">
+  <h2>नमस्ते! 👋</h2>
+  <p style="color:#aaa">मैं ALEXA हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?</p>
+</div>
 
-    <select id="language" style="width:115px;padding:9px;border-radius:10px;background:#303030;color:white;border:1px solid #555">
-      <option value="hi-IN">हिंदी</option>
-      <option value="en-IN">English</option>
-    </select>
-  </header>
-
-  <div id="orb" style="display:none"></div>
-  <section id="chatArea" style="flex:1;padding:20px 5px;overflow-y:auto">
-
-    <div style="text-align:center;margin:70px 0">
-      <h2>नमस्ते! 👋</h2>
-      <p style="color:#aaa">मैं ALEXA हूँ। आज मैं आपकी क्या मदद कर सकती हूँ?</p>
-    </div>
-
-    <div class="panel" style="display:none">
-      <div class="label">तुमने कहा</div>
-      <div id="heard"></div>
-    </div>
-
-    <div class="panel" style="margin-top:15px">
-      <div class="label">ALEXA</div>
-      <div id="reply">मैं तैयार हूँ। मुझसे कुछ भी पूछ सकते हो।</div>
-    </div>
-
-  </section>
- 
+  </div>  <div id="heard" style="display:none"></div>
+  <div id="reply" style="display:none"></div></section>
 
   <section style="padding:10px 0;border-top:1px solid #444">
 
