@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="hi">
 <head>
+ <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10172a">
@@ -64,7 +65,7 @@ const orb=document.getElementById('orb');
 const language=document.getElementById('language');
 
 function speak(text){
-  reply.textContent=text;
+  reply.innerHTML = marked.parse(text);
   if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
