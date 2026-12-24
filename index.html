@@ -34,6 +34,11 @@
   <h1>ALEXA</h1>
   <p class="sub">नमस्ते! मैं तुम्हारी शुरुआती AI Assistant हूँ।</p>
   <div class="orb" id="orb"><span>✦</span></div>
+  <label class="small" for="language">भाषा / Language</label>
+  <select id="language" style="width:100%;padding:12px;border-radius:12px;margin:8px 0;background:#111b32;color:white;border:1px solid #64739a;font-size:16px">
+    <option value="hi-IN">हिंदी (Hindi)</option>
+    <option value="en-IN">English (India)</option>
+  </select>
   <button id="listen">🎙️ बोलने के लिए दबाओ</button>
   <button id="stop">आवाज़ बंद करो</button>
 
@@ -50,48 +55,72 @@
     <input id="typed" placeholder="अपना सवाल यहाँ लिखो">
     <button id="send">भेजें</button>
   </section>
-  <p class="hint"><b>आज़माकर देखो:</b> “नमस्ते”, “समय बताओ”, “आज की तारीख बताओ”, “यूट्यूब खोलो”, “गूगल खोलो”, “पढ़ाई में मदद करो”।</p>
+  <p class="hint"><b>आज़माकर देखो / Try:</b> “नमस्ते” / “Hello”, “समय बताओ” / “Tell me the time”, “आज की तारीख बताओ” / “What's today's date?”, “यूट्यूब खोलो” / “Open YouTube”, “गूगल खोलो” / “Open Google”, “पढ़ाई में मदद करो” / “Help me study”.</p>
   <p class="small">यह शुरुआती ब्राउज़र प्रोटोटाइप है। अभी यह सीमित कमांड समझता है; यह अभी ChatGPT-जैसा ऑनलाइन AI या लगातार सुनने वाला wake-word सिस्टम नहीं है।</p>
 </main>
 <script>
 const heard=document.getElementById('heard'), reply=document.getElementById('reply');
 const orb=document.getElementById('orb');
+const language=document.getElementById('language');
+
 function speak(text){
   reply.textContent=text;
   if(!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(text);
-  u.lang='hi-IN'; u.rate=0.95; u.pitch=1;
+  u.lang=language.value;
+  u.rate=0.95; u.pitch=1;
   speechSynthesis.speak(u);
 }
 function answer(raw){
   const q=raw.toLowerCase().trim();
   heard.textContent=raw;
   let a='';
-  if(/नमस्ते|हेलो|hello|hi\b/.test(q)) a='नमस्ते! मैं ALEXA हूँ। बताओ, मैं क्या मदद करूँ?';
-  else if(/समय|टाइम|time/.test(q)) a='अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+'.';
-  else if(/तारीख|दिनांक|date|आज कौन/.test(q)) a='आज '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।';
-  else if(/यूट्यूब|youtube/.test(q)){a='यूट्यूब खोल रही हूँ।'; speak(a); setTimeout(()=>window.open('https://m.youtube.com','_blank'),500); return;}
-  else if(/गूगल|google|सर्च/.test(q)){a='गूगल खोल रही हूँ।'; speak(a); setTimeout(()=>window.open('https://www.google.com','_blank'),500); return;}
-  else if(/पढ़ाई|स्टडी|study|होमवर्क/.test(q)) a='ज़रूर! अपना विषय और सवाल बताओ। मैं उसे आसान हिंदी में समझाने में मदद करूँगी।';
-  else if(/तुम्हारा नाम|नाम क्या/.test(q)) a='मेरा नाम ALEXA है।';
-  else if(/धन्यवाद|थैंक/.test(q)) a='तुम्हारा स्वागत है!';
-  else a='मैंने तुम्हारी बात सुनी, लेकिन अभी यह कमांड मेरी शुरुआती सूची में नहीं है। फिलहाल समय, तारीख, पढ़ाई, गूगल और यूट्यूब वाली कमांड आज़माओ।';
+  const isEnglish = language.value === 'en-IN';
+
+  if(/नमस्ते|हेलो|hello|hi\b|hey/.test(q))
+    a=isEnglish ? 'Hello! I am ALEXA. How can I help you?' : 'नमस्ते! मैं ALEXA हूँ। बताओ, मैं क्या मदद करूँ?';
+  else if(/समय|टाइम|time|what time/.test(q))
+    a=isEnglish ? 'The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+'.'
+      : 'अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'})+'.';
+  else if(/तारीख|दिनांक|date|आज कौन|today/.test(q))
+    a=isEnglish ? 'Today is '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.'
+      : 'आज '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।';
+  else if(/यूट्यूब|youtube/.test(q)){
+    a=isEnglish ? 'Opening YouTube.' : 'यूट्यूब खोल रही हूँ।';
+    speak(a); setTimeout(()=>window.open('https://m.youtube.com','_blank'),500); return;
+  }
+  else if(/गूगल|google|सर्च|search/.test(q)){
+    a=isEnglish ? 'Opening Google.' : 'गूगल खोल रही हूँ।';
+    speak(a); setTimeout(()=>window.open('https://www.google.com','_blank'),500); return;
+  }
+  else if(/पढ़ाई|स्टडी|study|होमवर्क|homework/.test(q))
+    a=isEnglish ? 'Sure! Tell me your subject and question. I can help explain it.'
+      : 'ज़रूर! अपना विषय और सवाल बताओ। मैं उसे आसान हिंदी में समझाने में मदद करूँगी।';
+  else if(/तुम्हारा नाम|नाम क्या|your name|who are you/.test(q))
+    a=isEnglish ? 'My name is ALEXA.' : 'मेरा नाम ALEXA है।';
+  else if(/धन्यवाद|थैंक|thank you|thanks/.test(q))
+    a=isEnglish ? 'You are welcome!' : 'तुम्हारा स्वागत है!';
+  else
+    a=isEnglish ? 'I heard you, but this command is not in my basic command list yet. Try time, date, study, Google or YouTube.'
+      : 'मैंने तुम्हारी बात सुनी, लेकिन अभी यह कमांड मेरी शुरुआती सूची में नहीं है। फिलहाल समय, तारीख, पढ़ाई, गूगल और यूट्यूब वाली कमांड आज़माओ।';
   speak(a);
 }
+
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec;
 if(SR){
- rec=new SR(); rec.lang='hi-IN'; rec.interimResults=false; rec.maxAlternatives=1;
- rec.onstart=()=>{orb.classList.add('listening');reply.textContent='सुन रही हूँ…';};
+ rec=new SR(); rec.lang=language.value; rec.interimResults=false; rec.maxAlternatives=1;
+ language.addEventListener('change',()=>{rec.lang=language.value;});
+ rec.onstart=()=>{orb.classList.add('listening');reply.textContent=language.value==='en-IN'?'Listening…':'सुन रही हूँ…';};
  rec.onend=()=>orb.classList.remove('listening');
- rec.onerror=(e)=>{orb.classList.remove('listening');reply.textContent='माइक में समस्या: '+e.error+'. नीचे लिखकर भी कमांड दे सकते हो।';};
+ rec.onerror=(e)=>{orb.classList.remove('listening');reply.textContent='Microphone error: '+e.error+'. You can also type a command below.';};
  rec.onresult=(e)=>answer(e.results[0][0].transcript);
 }else{
  document.getElementById('listen').disabled=true;
- document.getElementById('listen').textContent='इस ब्राउज़र में Voice Input उपलब्ध नहीं';
+ document.getElementById('listen').textContent='Voice input is not available in this browser';
 }
-document.getElementById('listen').onclick=()=>{if(rec){try{rec.start();}catch(e){reply.textContent='माइक पहले से चालू है।';}}};
+document.getElementById('listen').onclick=()=>{if(rec){try{rec.lang=language.value;rec.start();}catch(e){reply.textContent='माइक पहले से चालू है।';}}};
 document.getElementById('stop').onclick=()=>{if(rec)rec.stop();if('speechSynthesis'in window)speechSynthesis.cancel();orb.classList.remove('listening');};
 document.getElementById('send').onclick=()=>{const v=document.getElementById('typed').value.trim();if(v)answer(v);};
 document.getElementById('typed').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('send').click();});
