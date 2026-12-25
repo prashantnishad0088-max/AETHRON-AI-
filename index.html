@@ -2,9 +2,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101b35">
+<meta name="theme-color" content="#ffffff">
 <title>AETHRON AI</title><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script><style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   height:100vh;
@@ -25,20 +26,20 @@ main{
   overflow:hidden;
 }
 
-/* HEADER */
 header{
-  padding:15px;
+  padding:12px;
   background:#f0f5ff;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  border-bottom:1px solid #263b62;
+  gap:8px;
+  border-bottom:1px solid #d5e2f5;
 }
 
 .brand{
   display:flex;
   align-items:center;
-  gap:12px;
+  gap:10px;
 }
 
 .logo{
@@ -49,30 +50,69 @@ header{
   display:grid;
   place-items:center;
   font-size:22px;
+  color:white;
 }
 
 .brand h2{
   margin:0;
-  font-size:18px;
+  font-size:17px;
   letter-spacing:1px;
 }
 
 .status{
-  color:#61c9ff;
+  color:#168cff;
   font-size:12px;
   margin-top:3px;
 }
 
-#newChat{
-  background:#203b69;
-  color:white;
-  border:1px solid #365b91;
-  border-radius:10px;
-  padding:9px 12px;
-  font-size:13px;
+.header-buttons{
+  display:flex;
+  gap:6px;
 }
 
-/* CHAT AREA */
+.header-buttons button{
+  background:#203b69;
+  color:white;
+  border-radius:9px;
+  padding:9px 10px;
+  font-size:12px;
+}
+
+#historyPanel{
+  display:none;
+  background:#f5f8ff;
+  padding:10px;
+  border-bottom:1px solid #d5e2f5;
+  max-height:180px;
+  overflow-y:auto;
+}
+
+.history-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  padding:9px;
+  border-radius:8px;
+  margin-bottom:6px;
+  background:white;
+  border:1px solid #d5e2f5;
+}
+
+.history-item button{
+  background:transparent;
+  color:#172033;
+  text-align:left;
+  flex:1;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.history-item .delete-chat{
+  color:#d33;
+  flex:none;
+}
+
 #chatArea{
   flex:1;
   overflow-y:auto;
@@ -94,16 +134,15 @@ header{
 }
 
 #welcome h2{
-  color:#75baff;
+  color:#1676ed;
   font-size:25px;
 }
 
 #welcome p{
-  color:#aebdd9;
+  color:#52627d;
   line-height:1.6;
 }
 
-/* MESSAGE BUBBLES */
 .bubble{
   max-width:85%;
   padding:11px 15px;
@@ -115,9 +154,11 @@ header{
 
 .bubble p{margin:4px 0}
 .bubble ul,.bubble ol{padding-left:22px}
+
 .bubble pre{
   overflow-x:auto;
   background:#091326;
+  color:white;
   padding:10px;
   border-radius:8px;
 }
@@ -128,6 +169,7 @@ header{
   color:white;
   border-bottom-right-radius:5px;
 }
+
 .ai{
   align-self:flex-start;
   background:#e8f1ff;
@@ -138,16 +180,15 @@ header{
 
 .loading{
   align-self:flex-start;
-  color:#8bbcff;
+  color:#168cff;
   font-size:13px;
   padding:8px;
 }
 
-/* INPUT AREA */
 footer{
   padding:12px;
   background:#f0f5ff;
-  border-top:1px solid #263b62;
+  border-top:1px solid #d5e2f5;
 }
 
 #language{
@@ -187,21 +228,17 @@ button{
 }
 
 .action{
-  width:45px;
-  height:45px;
+  width:43px;
+  height:43px;
   border-radius:50%;
   color:white;
   background:#244575;
   font-size:18px;
+  flex:none;
 }
 
-#send{
-  background:#1676ed;
-}
-
-#stop{
-  background:#354766;
-}
+#send{background:#1676ed}
+#stop{background:#354766}
 
 #listen.listening{
   background:#0876d1;
@@ -218,50 +255,198 @@ button{
   font-size:11px;
   margin:10px 0 0;
 }
-#welcome p{
-  color:#52627d;
-}
-
-#welcome h2{
-  color:#1676ed;
-}
-</style></head><body><main><header>
+</style></head><body>
+<main><header>
   <div class="brand">
     <div class="logo">✦</div>
     <div>
       <h2>AETHRON AI</h2>
       <div class="status">● Online Assistant</div>
     </div>
-  </div><button id="newChat">＋ New Chat</button>
-
-</header><section id="chatArea">
-  <div id="messages">
-    <div id="welcome">
-      <h2>Welcome to AETHRON AI ✦</h2>
-      <p>नमस्ते! मैं AETHRON AI हूँ।<br>आज मैं आपकी क्या मदद कर सकता हूँ?</p>
-    </div>
+  </div>  <div class="header-buttons">
+    <button id="historyButton">History</button>
+    <button id="newChat">＋ New Chat</button>
   </div>
-</section><footer><select id="language">
-  <option value="hi-IN">हिंदी</option>
-  <option value="en-IN">English</option>
-</select><div class="composer">
-  <input id="typed" placeholder="AETHRON से कुछ पूछें..."><button id="listen" class="action">🎙️</button>
-<button id="send" class="action">➤</button>
-<button id="stop" class="action">■</button>
-
-</div><p class="note">AETHRON AI • Powered by AI</p></footer></main><script>
-
-const reply=document.createElement('div');
-const orb={classList:{add(){},remove(){}}};
-
+</header><div id="historyPanel"></div><section id="chatArea">
+  <div id="messages"></div>
+</section><footer>
+  <select id="language">
+    <option value="hi-IN">हिंदी</option>
+    <option value="en-IN">English</option>
+  </select>  <div class="composer">
+    <input id="typed" placeholder="AETHRON से कुछ पूछें...">
+    <button id="listen" class="action">🎙️</button>
+    <button id="send" class="action">➤</button>
+    <button id="stop" class="action">■</button>
+  </div>  <p class="note">AETHRON AI • Powered by AI</p>
+</footer></main><script>
 const language=document.getElementById('language');
 const messages=document.getElementById('messages');
 const chatArea=document.getElementById('chatArea');
 const typed=document.getElementById('typed');
+const historyPanel=document.getElementById('historyPanel');
+
+const STORAGE_KEY='aethron_chat_history_v1';
+
+let chats=[];
+let activeChatId=null;
+let requestController=null;
+
+function createId(){
+  return Date.now().toString()+'_'+Math.random().toString(36).slice(2);
+}
+
+function saveChats(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
+  }catch(error){
+    console.error('Chat save failed:',error);
+  }
+}
+
+function getActiveChat(){
+  return chats.find(c=>c.id===activeChatId);
+}
+
+function createChat(){
+  const chat={
+    id:createId(),
+    title:'New Chat',
+    messages:[]
+  };
+
+  chats.unshift(chat);
+  activeChatId=chat.id;
+  saveChats();
+  renderChat();
+  renderHistory();
+}
+
+function saveMessage(text,sender){
+  const chat=getActiveChat();
+  if(!chat)return;
+
+  chat.messages.push({text,sender});
+
+  if(chat.messages.length===1 && sender==='user'){
+    chat.title=text.slice(0,35);
+    if(text.length>35)chat.title+='...';
+  }
+
+  saveChats();
+  renderHistory();
+}
+
+function addMessage(text,sender){
+  const bubble=document.createElement('div');
+
+  bubble.className='bubble '+(sender==='user'?'user':'ai');
+
+  bubble.innerHTML=DOMPurify.sanitize(marked.parse(text));
+
+  messages.appendChild(bubble);
+  chatArea.scrollTop=chatArea.scrollHeight;
+}
+
+function renderWelcome(){
+  messages.innerHTML=`
+    <div id="welcome">
+      <h2>Welcome to AETHRON AI ✦</h2>
+      <p>नमस्ते! मैं AETHRON AI हूँ।<br>
+      आज मैं आपकी क्या मदद कर सकता हूँ?</p>
+    </div>
+  `;
+}
+
+function renderChat(){
+  messages.innerHTML='';
+
+  const chat=getActiveChat();
+
+  if(!chat || chat.messages.length===0){
+    renderWelcome();
+    return;
+  }
+
+  chat.messages.forEach(item=>{
+    addMessage(item.text,item.sender);
+  });
+}
+
+function renderHistory(){
+  historyPanel.innerHTML='';
+
+  if(chats.length===0){
+    historyPanel.textContent='अभी कोई पुरानी chat नहीं है।';
+    return;
+  }
+
+  chats.forEach(chat=>{
+    const row=document.createElement('div');
+    row.className='history-item';
+
+    const openButton=document.createElement('button');
+    openButton.textContent=chat.title;
+    openButton.onclick=()=>{
+      activeChatId=chat.id;
+      renderChat();
+      historyPanel.style.display='none';
+    };
+
+    const deleteButton=document.createElement('button');
+    deleteButton.textContent='✕';
+    deleteButton.className='delete-chat';
+
+    deleteButton.onclick=()=>{
+      if(!confirm('क्या इस chat को delete करना चाहते हैं?'))return;
+
+      chats=chats.filter(c=>c.id!==chat.id);
+
+      if(activeChatId===chat.id){
+        activeChatId=null;
+      }
+
+      if(!activeChatId && chats.length){
+        activeChatId=chats[0].id;
+      }
+
+      if(!activeChatId){
+        createChat();
+      }else{
+        saveChats();
+        renderChat();
+        renderHistory();
+      }
+    };
+
+    row.appendChild(openButton);
+    row.appendChild(deleteButton);
+    historyPanel.appendChild(row);
+  });
+}
+
+function loadChats(){
+  try{
+    const saved=localStorage.getItem(STORAGE_KEY);
+    chats=saved?JSON.parse(saved):[];
+
+    if(!Array.isArray(chats))chats=[];
+  }catch(error){
+    chats=[];
+  }
+
+  if(chats.length){
+    activeChatId=chats[0].id;
+  }else{
+    createChat();
+  }
+
+  renderChat();
+  renderHistory();
+}
 
 function speak(text){
-
-  if(!('speechSynthesis' in window)) return;
+  if(!('speechSynthesis' in window))return;
 
   speechSynthesis.cancel();
 
@@ -273,29 +458,19 @@ function speak(text){
   speechSynthesis.speak(u);
 }
 
-function addMessage(text,sender){
-
-  const bubble=document.createElement('div');
-
-  bubble.className='bubble '+(sender==='user'?'user':'ai');
-
-  bubble.innerHTML=DOMPurify.sanitize(marked.parse(text));
-
-  messages.appendChild(bubble);
-
-  chatArea.scrollTop=chatArea.scrollHeight;
-
-}
-
 async function answer(raw){
-
   const message=raw.trim();
   if(!message)return;
+
+  if(requestController){
+    requestController.abort();
+  }
 
   const welcome=document.getElementById('welcome');
   if(welcome)welcome.remove();
 
   addMessage(message,'user');
+  saveMessage(message,'user');
 
   typed.value='';
 
@@ -305,32 +480,32 @@ async function answer(raw){
   let a='';
 
   if(/समय|टाइम|time|what time/.test(q)){
-
     a=isEnglish
       ?'The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})
       :'अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'});
 
     addMessage(a,'ai');
+    saveMessage(a,'ai');
     speak(a);
     return;
   }
 
   if(/तारीख|दिनांक|date|today/.test(q)){
-
     a=isEnglish
       ?'Today is '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
       :'आज '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।';
 
     addMessage(a,'ai');
+    saveMessage(a,'ai');
     speak(a);
     return;
   }
 
   if(/यूट्यूब|youtube/.test(q)){
-
     a=isEnglish?'Opening YouTube.':'यूट्यूब खोल रहा हूँ।';
 
     addMessage(a,'ai');
+    saveMessage(a,'ai');
     speak(a);
 
     setTimeout(()=>window.open('https://m.youtube.com','_blank'),500);
@@ -338,10 +513,10 @@ async function answer(raw){
   }
 
   if(/गूगल|google/.test(q)){
-
     a=isEnglish?'Opening Google.':'गूगल खोल रहा हूँ।';
 
     addMessage(a,'ai');
+    saveMessage(a,'ai');
     speak(a);
 
     setTimeout(()=>window.open('https://www.google.com','_blank'),500);
@@ -349,92 +524,88 @@ async function answer(raw){
   }
 
   const loading=document.createElement('div');
-
   loading.className='loading';
   loading.textContent=isEnglish
     ?'AETHRON is thinking...'
     :'AETHRON सोच रहा है...';
 
   messages.appendChild(loading);
-
   chatArea.scrollTop=chatArea.scrollHeight;
 
-  try{
+  requestController=new AbortController();
 
+  try{
     const response=await fetch(
       'https://old-leaf-4c80.prashantzxavnuu.workers.dev',
       {
         method:'POST',
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:message})
+        body:JSON.stringify({message:message}),
+        signal:requestController.signal
       }
     );
 
     const data=await response.json();
 
     if(!response.ok)throw new Error(data.error||'AI request failed');
-
     if(!data.reply)throw new Error('Empty AI response');
 
     loading.remove();
 
     addMessage(data.reply,'ai');
+    saveMessage(data.reply,'ai');
     speak(data.reply);
 
   }catch(error){
-
     loading.remove();
+
+    if(error.name==='AbortError')return;
 
     a=isEnglish
       ?'Sorry, connection failed. Please try again.'
       :'माफ़ करना, कनेक्शन नहीं हो पाया। दोबारा कोशिश करो।';
 
     addMessage(a,'ai');
+    saveMessage(a,'ai');
     speak(a);
 
     console.error(error);
 
+  }finally{
+    requestController=null;
   }
-
 }
-
-/* SEND BUTTON */
 
 document.getElementById('send').onclick=()=>{
   answer(typed.value);
 };
 
-/* ENTER BUTTON */
-
 typed.addEventListener('keydown',e=>{
   if(e.key==='Enter')answer(typed.value);
 });
 
-/* NEW CHAT */
-
 document.getElementById('newChat').onclick=()=>{
-
   if('speechSynthesis' in window)speechSynthesis.cancel();
 
-  messages.innerHTML=`
-    <div id="welcome">
-      <h2>Welcome to AETHRON AI ✦</h2>
-      <p>नमस्ते! मैं AETHRON AI हूँ।<br>आज मैं आपकी क्या मदद कर सकता हूँ?</p>
-    </div>
-  `;
+  if(requestController){
+    requestController.abort();
+    requestController=null;
+  }
 
   typed.value='';
-
+  createChat();
+  historyPanel.style.display='none';
 };
 
-/* VOICE INPUT */
+document.getElementById('historyButton').onclick=()=>{
+  historyPanel.style.display=
+    historyPanel.style.display==='block'?'none':'block';
+};
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-
 let rec;
 
 if(SR){
-
   rec=new SR();
   rec.lang=language.value;
   rec.interimResults=false;
@@ -452,23 +623,20 @@ if(SR){
     document.getElementById('listen').classList.remove('listening');
   };
 
-  rec.onerror=(e)=>{
+  rec.onerror=e=>{
     console.error('Microphone error:',e.error);
   };
 
-  rec.onresult=(e)=>{
+  rec.onresult=e=>{
     answer(e.results[0][0].transcript);
   };
 
 }else{
-
   document.getElementById('listen').disabled=true;
   document.getElementById('listen').textContent='×';
-
 }
 
 document.getElementById('listen').onclick=()=>{
-
   if(rec){
     try{
       rec.lang=language.value;
@@ -477,19 +645,21 @@ document.getElementById('listen').onclick=()=>{
       console.log(e);
     }
   }
-
 };
-
-/* STOP BUTTON */
 
 document.getElementById('stop').onclick=()=>{
-
   if(rec)rec.stop();
 
-  if('speechSynthesis' in window)speechSynthesis.cancel();
+  if(requestController){
+    requestController.abort();
+    requestController=null;
+  }
 
+  if('speechSynthesis' in window){
+    speechSynthesis.cancel();
+  }
 };
 
-</script>
-</body>
+loadChats();
+</script></body>
 </html>
