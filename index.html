@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="hi">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,659 +7,855 @@
 *{box-sizing:border-box}
 
 body{
-  margin:0;
-  height:100vh;
-  background:#ffffff;
-  color:#172033;
-  font-family:system-ui,-apple-system,Segoe UI,sans-serif;
-  display:flex;
-  justify-content:center;
+margin:0;
+height:100dvh;
+background:#fff;
+color:#172033;
+font-family:system-ui,-apple-system,Segoe UI,sans-serif;
 }
 
-main{
-  width:100%;
-  max-width:650px;
-  height:100vh;
-  display:flex;
-  flex-direction:column;
-  background:#ffffff;
-  overflow:hidden;
+button,input{font:inherit}
+button{cursor:pointer}
+
+.app{
+height:100dvh;
+display:flex;
+overflow:hidden;
+max-width:1200px;
+margin:auto;
+background:#fff;
 }
 
-header{
-  padding:12px;
-  background:#f0f5ff;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  border-bottom:1px solid #d5e2f5;
+/* SIDEBAR */
+
+.sidebar{
+width:260px;
+flex:none;
+background:#f5f8ff;
+border-right:1px solid #e1e8f5;
+display:flex;
+flex-direction:column;
+padding:15px;
+transition:.2s;
 }
 
-.brand{
-  display:flex;
-  align-items:center;
-  gap:10px;
+.sidebar-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:18px;
 }
 
-.logo{
-  width:43px;
-  height:43px;
-  border-radius:50%;
-  background:linear-gradient(135deg,#168cff,#655cff);
-  display:grid;
-  place-items:center;
-  font-size:22px;
-  color:white;
+.sidebar-brand{
+font-size:19px;
+font-weight:800;
+color:#1769d2;
+letter-spacing:1px;
 }
 
-.brand h2{
-  margin:0;
-  font-size:17px;
-  letter-spacing:1px;
+.icon-btn{
+border:0;
+background:transparent;
+color:#31425d;
+font-size:21px;
+padding:7px;
+border-radius:8px;
 }
 
-.status{
-  color:#168cff;
-  font-size:12px;
-  margin-top:3px;
+.icon-btn:hover{background:#e6edfa}
+
+.new-chat{
+width:100%;
+padding:12px;
+border:1px solid #d6e2f5;
+background:#fff;
+border-radius:11px;
+text-align:left;
+color:#172033;
+font-weight:600;
+margin-bottom:18px;
 }
 
-.header-buttons{
-  display:flex;
-  gap:6px;
+.history-heading{
+font-size:12px;
+color:#71809a;
+font-weight:700;
+margin-bottom:9px;
 }
 
-.header-buttons button{
-  background:#203b69;
-  color:white;
-  border-radius:9px;
-  padding:9px 10px;
-  font-size:12px;
-}
-
-#historyPanel{
-  display:none;
-  background:#f5f8ff;
-  padding:10px;
-  border-bottom:1px solid #d5e2f5;
-  max-height:180px;
-  overflow-y:auto;
+#historyList{
+overflow-y:auto;
+flex:1;
 }
 
 .history-item{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-  padding:9px;
-  border-radius:8px;
-  margin-bottom:6px;
-  background:white;
-  border:1px solid #d5e2f5;
+display:flex;
+align-items:center;
+gap:4px;
+padding:5px;
+border-radius:9px;
+margin-bottom:5px;
 }
 
-.history-item button{
-  background:transparent;
-  color:#172033;
-  text-align:left;
-  flex:1;
-  overflow:hidden;
-  text-overflow:ellipsis;
+.history-item.active,
+.history-item:hover{
+background:#e6efff;
 }
 
-.history-item .delete-chat{
-  color:#d33;
-  flex:none;
+.history-open{
+flex:1;
+min-width:0;
+border:0;
+background:transparent;
+text-align:left;
+color:#263750;
+padding:7px 5px;
+overflow:hidden;
+white-space:nowrap;
+text-overflow:ellipsis;
+font-size:13px;
 }
+
+.history-menu{
+border:0;
+background:transparent;
+color:#61708b;
+padding:6px;
+}
+
+.sidebar-bottom{
+border-top:1px solid #dce5f3;
+padding-top:12px;
+font-size:12px;
+color:#71809a;
+}
+
+/* MAIN */
+
+.main{
+flex:1;
+min-width:0;
+display:flex;
+flex-direction:column;
+height:100%;
+}
+
+header{
+height:65px;
+flex:none;
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:10px 17px;
+border-bottom:1px solid #e6edf7;
+background:#fff;
+}
+
+.header-left{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.menu-btn{font-size:23px}
+
+.brand{
+font-size:17px;
+font-weight:800;
+letter-spacing:1px;
+}
+
+.status{
+font-size:11px;
+color:#168cff;
+margin-top:2px;
+}
+
+.header-right{
+font-size:12px;
+color:#71809a;
+}
+
+/* CHAT */
 
 #chatArea{
-  flex:1;
-  overflow-y:auto;
-  padding:18px 13px;
-  display:flex;
-  flex-direction:column;
+flex:1;
+overflow-y:auto;
+padding:25px 15px;
+scroll-behavior:smooth;
 }
 
 #messages{
-  display:flex;
-  flex-direction:column;
-  gap:13px;
+max-width:760px;
+width:100%;
+margin:auto;
+display:flex;
+flex-direction:column;
+gap:18px;
 }
 
 #welcome{
-  text-align:center;
-  margin:auto;
-  padding:35px 10px;
+margin:auto;
+text-align:center;
+padding:35px 10px;
+}
+
+#welcome .welcome-logo{
+font-size:40px;
+color:#1676ed;
 }
 
 #welcome h2{
-  color:#1676ed;
-  font-size:25px;
+font-size:27px;
+color:#1769d2;
+margin:10px 0;
 }
 
 #welcome p{
-  color:#52627d;
-  line-height:1.6;
+color:#65748c;
+line-height:1.7;
 }
 
 .bubble{
-  max-width:85%;
-  padding:11px 15px;
-  border-radius:17px;
-  line-height:1.65;
-  overflow-wrap:anywhere;
-  font-size:15px;
+max-width:88%;
+padding:12px 16px;
+border-radius:17px;
+line-height:1.7;
+overflow-wrap:anywhere;
+font-size:15px;
 }
 
-.bubble p{margin:4px 0}
+.bubble p{margin:5px 0}
 .bubble ul,.bubble ol{padding-left:22px}
 
 .bubble pre{
-  overflow-x:auto;
-  background:#091326;
-  color:white;
-  padding:10px;
-  border-radius:8px;
+overflow-x:auto;
+background:#101b35;
+color:#fff;
+padding:12px;
+border-radius:9px;
+}
+
+.bubble code{
+background:#e7edf7;
+padding:2px 5px;
+border-radius:4px;
 }
 
 .user{
-  align-self:flex-end;
-  background:#1769d2;
-  color:white;
-  border-bottom-right-radius:5px;
+align-self:flex-end;
+background:#1769d2;
+color:white;
+border-bottom-right-radius:5px;
 }
 
 .ai{
-  align-self:flex-start;
-  background:#e8f1ff;
-  color:#172033;
-  border:1px solid #c9dcff;
-  border-bottom-left-radius:5px;
+align-self:flex-start;
+background:#f0f5ff;
+color:#172033;
+border:1px solid #dce8fa;
+border-bottom-left-radius:5px;
 }
 
 .loading{
-  align-self:flex-start;
-  color:#168cff;
-  font-size:13px;
-  padding:8px;
+color:#168cff;
+font-size:13px;
+padding:8px;
 }
+
+/* INPUT */
 
 footer{
-  padding:12px;
-  background:#f0f5ff;
-  border-top:1px solid #d5e2f5;
+flex:none;
+padding:12px 15px 15px;
+background:#fff;
 }
 
-#language{
-  width:100%;
-  padding:9px;
-  margin-bottom:10px;
-  background:#ffffff;
-  color:#172033;
-  border:1px solid #36517e;
-  border-radius:10px;
-}
-
-.composer{
-  display:flex;
-  gap:8px;
-  align-items:center;
+.composer-wrap{
+max-width:760px;
+margin:auto;
+border:1px solid #d5dfed;
+border-radius:19px;
+padding:8px 10px;
+box-shadow:0 3px 15px rgba(20,50,90,.06);
 }
 
 #typed{
-  flex:1;
-  min-width:0;
-  padding:14px;
-  border-radius:22px;
-  border:1px solid #36517e;
-  background:#ffffff;
-  color:#172033;
-  font-size:15px;
-  outline:none;
+width:100%;
+border:0;
+outline:none;
+resize:none;
+min-height:43px;
+max-height:130px;
+padding:9px;
+font-size:15px;
+color:#172033;
+background:transparent;
 }
 
-#typed:focus{border-color:#399cff}
+.composer-bottom{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
 
-button{
-  cursor:pointer;
-  border:0;
-  font-weight:600;
+.composer-actions{
+display:flex;
+gap:7px;
 }
 
 .action{
-  width:43px;
-  height:43px;
-  border-radius:50%;
-  color:white;
-  background:#244575;
-  font-size:18px;
-  flex:none;
+width:38px;
+height:38px;
+border:0;
+border-radius:50%;
+background:#eaf1ff;
+color:#244575;
+font-size:17px;
 }
 
-#send{background:#1676ed}
-#stop{background:#354766}
+#send{
+background:#1769d2;
+color:#fff;
+}
+
+#stop{
+background:#344766;
+color:#fff;
+}
 
 #listen.listening{
-  background:#0876d1;
-  animation:pulse 1s infinite;
+background:#0876d1;
+color:white;
+animation:pulse 1s infinite;
 }
 
 @keyframes pulse{
-  50%{box-shadow:0 0 15px #399cff}
+50%{box-shadow:0 0 13px #399cff}
 }
 
 .note{
-  text-align:center;
-  color:#8093b6;
-  font-size:11px;
-  margin:10px 0 0;
+text-align:center;
+font-size:10px;
+color:#8795aa;
+margin:9px 0 0;
 }
-</style></head><body>
-<main><header>
-  <div class="brand">
-    <div class="logo">✦</div>
-    <div>
-      <h2>AETHRON AI</h2>
-      <div class="status">● Online Assistant</div>
-    </div>
-  </div>  <div class="header-buttons">
-    <button id="historyButton">History</button>
-    <button id="newChat">＋ New Chat</button>
-  </div>
-</header><div id="historyPanel"></div><section id="chatArea">
-  <div id="messages"></div>
-</section><footer>
-  <select id="language">
-    <option value="hi-IN">हिंदी</option>
-    <option value="en-IN">English</option>
-  </select>  <div class="composer">
-    <input id="typed" placeholder="AETHRON से कुछ पूछें...">
-    <button id="listen" class="action">🎙️</button>
-    <button id="send" class="action">➤</button>
-    <button id="stop" class="action">■</button>
-  </div>  <p class="note">AETHRON AI • Powered by AI</p>
-</footer></main><script>
-const language=document.getElementById('language');
+
+/* MOBILE */
+
+@media(max-width:700px){
+
+.sidebar{
+position:fixed;
+z-index:10;
+left:0;
+top:0;
+bottom:0;
+width:270px;
+box-shadow:5px 0 25px rgba(0,0,0,.1);
+transform:translateX(-110%);
+}
+
+.sidebar.open{
+transform:translateX(0);
+}
+
+.main{width:100%}
+
+.bubble{max-width:94%}
+
+#chatArea{padding:18px 12px}
+
+header{padding:10px 12px}
+}
+</style></head><body><div class="app"><aside class="sidebar" id="sidebar"><div class="sidebar-top">
+<div class="sidebar-brand">✦ AETHRON</div>
+<button class="icon-btn" id="closeSidebar">✕</button>
+</div><button class="new-chat" id="newChat">＋ New Chat</button>
+
+<div class="history-heading">YOUR CONVERSATIONS</div><div id="historyList"></div><div class="sidebar-bottom">
+AETHRON AI<br>
+Beyond Artificial Intelligence.
+</div></aside><section class="main"><header><div class="header-left">
+<button class="icon-btn menu-btn" id="menuButton">☰</button><div>
+<div class="brand">AETHRON AI ✦</div>
+<div class="status">● Online Assistant</div>
+</div>
+</div><div class="header-right">AI Assistant</div></header><section id="chatArea">
+<div id="messages"></div>
+</section><footer><div class="composer-wrap"><textarea id="typed"
+placeholder="Message AETHRON..."
+rows="1"></textarea><div class="composer-bottom"><div class="composer-actions">
+<button class="action" id="listen" title="Voice input">🎙️</button>
+</div><div class="composer-actions">
+<button class="action" id="stop" title="Stop">■</button>
+<button class="action" id="send" title="Send">➤</button>
+</div></div>
+</div><p class="note">AETHRON AI can make mistakes. Verify important information.</p></footer></section>
+</div><script>
+
+const WORKER_URL =
+'https://old-leaf-4c80.prashantzxavnuu.workers.dev';
+
+const STORAGE_KEY='aethron_chat_history_v1';
+
 const messages=document.getElementById('messages');
 const chatArea=document.getElementById('chatArea');
 const typed=document.getElementById('typed');
-const historyPanel=document.getElementById('historyPanel');
-
-const STORAGE_KEY='aethron_chat_history_v1';
+const historyList=document.getElementById('historyList');
+const sidebar=document.getElementById('sidebar');
 
 let chats=[];
 let activeChatId=null;
 let requestController=null;
+let isListening=false;
 
 function createId(){
-  return Date.now().toString()+'_'+Math.random().toString(36).slice(2);
-}
-
-function saveChats(){
-  try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
-  }catch(error){
-    console.error('Chat save failed:',error);
-  }
+return Date.now().toString()+
+Math.random().toString(36).slice(2);
 }
 
 function getActiveChat(){
-  return chats.find(c=>c.id===activeChatId);
+return chats.find(c=>c.id===activeChatId);
+}
+
+function saveChats(){
+try{
+localStorage.setItem(STORAGE_KEY,JSON.stringify(chats));
+}catch(error){
+console.error('Storage error:',error);
+}
 }
 
 function createChat(){
-  const chat={
-    id:createId(),
-    title:'New Chat',
-    messages:[]
-  };
 
-  chats.unshift(chat);
-  activeChatId=chat.id;
-  saveChats();
-  renderChat();
-  renderHistory();
+const chat={
+id:createId(),
+title:'New Chat',
+messages:[]
+};
+
+chats.unshift(chat);
+activeChatId=chat.id;
+
+saveChats();
+renderChat();
+renderHistory();
 }
 
 function saveMessage(text,sender){
-  const chat=getActiveChat();
-  if(!chat)return;
 
-  chat.messages.push({text,sender});
+const chat=getActiveChat();
+if(!chat)return;
 
-  if(chat.messages.length===1 && sender==='user'){
-    chat.title=text.slice(0,35);
-    if(text.length>35)chat.title+='...';
-  }
+chat.messages.push({text,sender});
 
-  saveChats();
-  renderHistory();
+if(chat.messages.length===1 && sender==='user'){
+chat.title=text.slice(0,38);
+if(text.length>38)chat.title+='...';
+}
+
+saveChats();
+renderHistory();
 }
 
 function addMessage(text,sender){
-  const bubble=document.createElement('div');
 
-  bubble.className='bubble '+(sender==='user'?'user':'ai');
+const bubble=document.createElement('div');
 
-  bubble.innerHTML=DOMPurify.sanitize(marked.parse(text));
+bubble.className='bubble '+
+(sender==='user'?'user':'ai');
 
-  messages.appendChild(bubble);
-  chatArea.scrollTop=chatArea.scrollHeight;
+bubble.innerHTML=DOMPurify.sanitize(
+marked.parse(text)
+);
+
+messages.appendChild(bubble);
+
+chatArea.scrollTop=chatArea.scrollHeight;
 }
 
 function renderWelcome(){
-  messages.innerHTML=`
-    <div id="welcome">
-      <h2>Welcome to AETHRON AI ✦</h2>
-      <p>नमस्ते! मैं AETHRON AI हूँ।<br>
-      आज मैं आपकी क्या मदद कर सकता हूँ?</p>
-    </div>
-  `;
+
+messages.innerHTML=`
+<div id="welcome">
+<div class="welcome-logo">✦</div>
+<h2>Welcome to AETHRON AI</h2>
+<p>Your intelligent assistant.<br>
+Ask anything, explore ideas and create something amazing.</p>
+</div>
+`;
 }
 
 function renderChat(){
-  messages.innerHTML='';
 
-  const chat=getActiveChat();
+messages.innerHTML='';
 
-  if(!chat || chat.messages.length===0){
-    renderWelcome();
-    return;
-  }
+const chat=getActiveChat();
 
-  chat.messages.forEach(item=>{
-    addMessage(item.text,item.sender);
-  });
+if(!chat || !chat.messages.length){
+renderWelcome();
+return;
+}
+
+chat.messages.forEach(item=>{
+addMessage(item.text,item.sender);
+});
 }
 
 function renderHistory(){
-  historyPanel.innerHTML='';
 
-  if(chats.length===0){
-    historyPanel.textContent='अभी कोई पुरानी chat नहीं है।';
-    return;
-  }
+historyList.innerHTML='';
 
-  chats.forEach(chat=>{
-    const row=document.createElement('div');
-    row.className='history-item';
+chats.forEach(chat=>{
 
-    const openButton=document.createElement('button');
-    openButton.textContent=chat.title;
-    openButton.onclick=()=>{
-      activeChatId=chat.id;
-      renderChat();
-      historyPanel.style.display='none';
-    };
+const row=document.createElement('div');
+row.className='history-item'+
+(chat.id===activeChatId?' active':'');
 
-    const deleteButton=document.createElement('button');
-    deleteButton.textContent='✕';
-    deleteButton.className='delete-chat';
+const open=document.createElement('button');
+open.className='history-open';
+open.textContent=chat.title;
 
-    deleteButton.onclick=()=>{
-      if(!confirm('क्या इस chat को delete करना चाहते हैं?'))return;
+open.onclick=()=>{
+activeChatId=chat.id;
+renderChat();
+renderHistory();
+closeSidebar();
+};
 
-      chats=chats.filter(c=>c.id!==chat.id);
+const menu=document.createElement('button');
+menu.className='history-menu';
+menu.textContent='⋯';
 
-      if(activeChatId===chat.id){
-        activeChatId=null;
-      }
+menu.onclick=()=>{
+const choice=prompt(
+'Type R to rename or D to delete this chat'
+);
 
-      if(!activeChatId && chats.length){
-        activeChatId=chats[0].id;
-      }
+if(!choice)return;
 
-      if(!activeChatId){
-        createChat();
-      }else{
-        saveChats();
-        renderChat();
-        renderHistory();
-      }
-    };
+if(choice.toLowerCase()==='r'){
+const name=prompt('New chat name:',chat.title);
 
-    row.appendChild(openButton);
-    row.appendChild(deleteButton);
-    historyPanel.appendChild(row);
-  });
+if(name && name.trim()){
+chat.title=name.trim().slice(0,60);
+saveChats();
+renderHistory();
+}
+}
+
+if(choice.toLowerCase()==='d'){
+if(confirm('Delete this conversation?')){
+chats=chats.filter(c=>c.id!==chat.id);
+
+if(activeChatId===chat.id){
+activeChatId=chats[0]?.id||null;
+}
+
+if(!activeChatId){
+createChat();
+}else{
+saveChats();
+renderChat();
+renderHistory();
+}
+}
+}
+};
+
+row.appendChild(open);
+row.appendChild(menu);
+historyList.appendChild(row);
+
+});
 }
 
 function loadChats(){
-  try{
-    const saved=localStorage.getItem(STORAGE_KEY);
-    chats=saved?JSON.parse(saved):[];
 
-    if(!Array.isArray(chats))chats=[];
-  }catch(error){
-    chats=[];
-  }
+try{
+const saved=localStorage.getItem(STORAGE_KEY);
+chats=saved?JSON.parse(saved):[];
 
-  if(chats.length){
-    activeChatId=chats[0].id;
-  }else{
-    createChat();
-  }
+if(!Array.isArray(chats))chats=[];
+}catch(error){
+chats=[];
+}
 
-  renderChat();
-  renderHistory();
+if(chats.length){
+activeChatId=chats[0].id;
+}else{
+createChat();
+}
+
+renderChat();
+renderHistory();
+}
+
+function closeSidebar(){
+sidebar.classList.remove('open');
+}
+
+document.getElementById('menuButton').onclick=()=>{
+sidebar.classList.toggle('open');
+};
+
+document.getElementById('closeSidebar').onclick=closeSidebar;
+
+document.getElementById('newChat').onclick=()=>{
+
+stopEverything();
+
+typed.value='';
+createChat();
+closeSidebar();
+};
+
+function detectSpeechLanguage(text){
+
+if(/[\u0900-\u097F]/.test(text))return 'hi-IN';
+if(/[\u0980-\u09FF]/.test(text))return 'bn-IN';
+if(/[\u0B80-\u0BFF]/.test(text))return 'ta-IN';
+if(/[\u0C00-\u0C7F]/.test(text))return 'te-IN';
+if(/[\u0A00-\u0A7F]/.test(text))return 'pa-IN';
+if(/[\u0600-\u06FF]/.test(text))return 'ar-SA';
+if(/[\u4E00-\u9FFF]/.test(text))return 'zh-CN';
+if(/[\u3040-\u30FF]/.test(text))return 'ja-JP';
+if(/[\uAC00-\uD7AF]/.test(text))return 'ko-KR';
+
+return 'en-US';
 }
 
 function speak(text){
-  if(!('speechSynthesis' in window))return;
 
-  speechSynthesis.cancel();
+if(!('speechSynthesis' in window))return;
 
-  const u=new SpeechSynthesisUtterance(text);
-  u.lang=language.value;
-  u.rate=0.95;
-  u.pitch=1;
+speechSynthesis.cancel();
 
-  speechSynthesis.speak(u);
+const utterance=new SpeechSynthesisUtterance(
+text.replace(/```[\s\S]*?```/g,'').replace(/[*#`]/g,'')
+);
+
+utterance.lang=detectSpeechLanguage(text);
+utterance.rate=1;
+utterance.pitch=1;
+
+const voices=speechSynthesis.getVoices();
+
+const voice=voices.find(v=>
+v.lang.toLowerCase().startsWith(
+utterance.lang.split('-')[0].toLowerCase()
+)
+);
+
+if(voice)utterance.voice=voice;
+
+speechSynthesis.speak(utterance);
 }
 
 async function answer(raw){
-  const message=raw.trim();
-  if(!message)return;
 
-  if(requestController){
-    requestController.abort();
-  }
+const message=raw.trim();
+if(!message)return;
 
-  const welcome=document.getElementById('welcome');
-  if(welcome)welcome.remove();
+if(requestController){
+requestController.abort();
+requestController=null;
+}
 
-  addMessage(message,'user');
-  saveMessage(message,'user');
+const chat=getActiveChat();
+if(!chat)return;
 
-  typed.value='';
+const welcome=document.getElementById('welcome');
+if(welcome)welcome.remove();
 
-  const q=message.toLowerCase();
-  const isEnglish=language.value==='en-IN';
+addMessage(message,'user');
+saveMessage(message,'user');
 
-  let a='';
+typed.value='';
+typed.style.height='43px';
 
-  if(/समय|टाइम|time|what time/.test(q)){
-    a=isEnglish
-      ?'The time is '+new Date().toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})
-      :'अभी समय है '+new Date().toLocaleTimeString('hi-IN',{hour:'numeric',minute:'2-digit'});
+const loading=document.createElement('div');
+loading.className='loading';
+loading.textContent='AETHRON is thinking...';
 
-    addMessage(a,'ai');
-    saveMessage(a,'ai');
-    speak(a);
-    return;
-  }
+messages.appendChild(loading);
+chatArea.scrollTop=chatArea.scrollHeight;
 
-  if(/तारीख|दिनांक|date|today/.test(q)){
-    a=isEnglish
-      ?'Today is '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
-      :'आज '+new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' है।';
+/* SEND PREVIOUS CONVERSATION TO WORKER */
 
-    addMessage(a,'ai');
-    saveMessage(a,'ai');
-    speak(a);
-    return;
-  }
+const history=chat.messages
+.slice(0,-1)
+.slice(-12)
+.map(item=>({
+role:item.sender==='user'?'user':'assistant',
+content:item.text
+}));
 
-  if(/यूट्यूब|youtube/.test(q)){
-    a=isEnglish?'Opening YouTube.':'यूट्यूब खोल रहा हूँ।';
+const controller=new AbortController();
+requestController=controller;
 
-    addMessage(a,'ai');
-    saveMessage(a,'ai');
-    speak(a);
+try{
 
-    setTimeout(()=>window.open('https://m.youtube.com','_blank'),500);
-    return;
-  }
+const response=await fetch(WORKER_URL,{
+method:'POST',
+headers:{
+'Content-Type':'application/json'
+},
+body:JSON.stringify({
+message:message,
+history:history
+}),
+signal:controller.signal
+});
 
-  if(/गूगल|google/.test(q)){
-    a=isEnglish?'Opening Google.':'गूगल खोल रहा हूँ।';
+const data=await response.json();
 
-    addMessage(a,'ai');
-    saveMessage(a,'ai');
-    speak(a);
+if(!response.ok){
+throw new Error(data.error||'AI request failed');
+}
 
-    setTimeout(()=>window.open('https://www.google.com','_blank'),500);
-    return;
-  }
+if(!data.reply){
+throw new Error('Empty AI response');
+}
 
-  const loading=document.createElement('div');
-  loading.className='loading';
-  loading.textContent=isEnglish
-    ?'AETHRON is thinking...'
-    :'AETHRON सोच रहा है...';
+loading.remove();
 
-  messages.appendChild(loading);
-  chatArea.scrollTop=chatArea.scrollHeight;
+if(getActiveChat()?.id!==chat.id)return;
 
-  requestController=new AbortController();
+addMessage(data.reply,'ai');
+saveMessage(data.reply,'ai');
 
-  try{
-    const response=await fetch(
-      'https://old-leaf-4c80.prashantzxavnuu.workers.dev',
-      {
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({message:message}),
-        signal:requestController.signal
-      }
-    );
+speak(data.reply);
 
-    const data=await response.json();
+}catch(error){
 
-    if(!response.ok)throw new Error(data.error||'AI request failed');
-    if(!data.reply)throw new Error('Empty AI response');
+loading.remove();
 
-    loading.remove();
+if(error.name==='AbortError')return;
 
-    addMessage(data.reply,'ai');
-    saveMessage(data.reply,'ai');
-    speak(data.reply);
+console.error(error);
 
-  }catch(error){
-    loading.remove();
+if(getActiveChat()?.id!==chat.id)return;
 
-    if(error.name==='AbortError')return;
+const errorMessage=
+'Connection problem. Please try again in a moment.';
 
-    a=isEnglish
-      ?'Sorry, connection failed. Please try again.'
-      :'माफ़ करना, कनेक्शन नहीं हो पाया। दोबारा कोशिश करो।';
+addMessage(errorMessage,'ai');
+saveMessage(errorMessage,'ai');
 
-    addMessage(a,'ai');
-    saveMessage(a,'ai');
-    speak(a);
+}finally{
 
-    console.error(error);
+if(requestController===controller){
+requestController=null;
+}
 
-  }finally{
-    requestController=null;
-  }
+}
 }
 
 document.getElementById('send').onclick=()=>{
-  answer(typed.value);
+answer(typed.value);
 };
 
-typed.addEventListener('keydown',e=>{
-  if(e.key==='Enter')answer(typed.value);
+typed.addEventListener('keydown',event=>{
+
+if(event.key==='Enter' && !event.shiftKey){
+event.preventDefault();
+answer(typed.value);
+}
+
 });
 
-document.getElementById('newChat').onclick=()=>{
-  if('speechSynthesis' in window)speechSynthesis.cancel();
+typed.addEventListener('input',()=>{
+typed.style.height='43px';
+typed.style.height=Math.min(
+typed.scrollHeight,130
+)+'px';
+});
 
-  if(requestController){
-    requestController.abort();
-    requestController=null;
-  }
+/* VOICE INPUT */
 
-  typed.value='';
-  createChat();
-  historyPanel.style.display='none';
+const SpeechRecognition=
+window.SpeechRecognition||
+window.webkitSpeechRecognition;
+
+let recognition=null;
+
+if(SpeechRecognition){
+
+recognition=new SpeechRecognition();
+
+recognition.lang=navigator.language||'en-US';
+recognition.interimResults=false;
+recognition.maxAlternatives=1;
+
+recognition.onstart=()=>{
+isListening=true;
+document.getElementById('listen')
+.classList.add('listening');
 };
 
-document.getElementById('historyButton').onclick=()=>{
-  historyPanel.style.display=
-    historyPanel.style.display==='block'?'none':'block';
+recognition.onend=()=>{
+isListening=false;
+document.getElementById('listen')
+.classList.remove('listening');
 };
 
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-let rec;
+recognition.onresult=event=>{
+const spoken=event.results[0][0].transcript;
+typed.value=spoken;
+answer(spoken);
+};
 
-if(SR){
-  rec=new SR();
-  rec.lang=language.value;
-  rec.interimResults=false;
-  rec.maxAlternatives=1;
-
-  language.addEventListener('change',()=>{
-    rec.lang=language.value;
-  });
-
-  rec.onstart=()=>{
-    document.getElementById('listen').classList.add('listening');
-  };
-
-  rec.onend=()=>{
-    document.getElementById('listen').classList.remove('listening');
-  };
-
-  rec.onerror=e=>{
-    console.error('Microphone error:',e.error);
-  };
-
-  rec.onresult=e=>{
-    answer(e.results[0][0].transcript);
-  };
+recognition.onerror=event=>{
+console.error('Speech error:',event.error);
+};
 
 }else{
-  document.getElementById('listen').disabled=true;
-  document.getElementById('listen').textContent='×';
+
+document.getElementById('listen').disabled=true;
+
 }
 
 document.getElementById('listen').onclick=()=>{
-  if(rec){
-    try{
-      rec.lang=language.value;
-      rec.start();
-    }catch(e){
-      console.log(e);
-    }
-  }
+
+if(!recognition)return;
+
+try{
+
+if(isListening){
+recognition.stop();
+}else{
+recognition.start();
+}
+
+}catch(error){
+console.error(error);
+}
+
 };
 
-document.getElementById('stop').onclick=()=>{
-  if(rec)rec.stop();
+/* STOP */
 
-  if(requestController){
-    requestController.abort();
-    requestController=null;
-  }
+function stopEverything(){
 
-  if('speechSynthesis' in window){
-    speechSynthesis.cancel();
-  }
-};
+if(recognition){
+try{recognition.stop();}catch(error){}
+}
+
+if(requestController){
+requestController.abort();
+requestController=null;
+}
+
+if('speechSynthesis' in window){
+speechSynthesis.cancel();
+}
+}
+
+document.getElementById('stop').onclick=stopEverything;
 
 loadChats();
+
 </script></body>
 </html>
