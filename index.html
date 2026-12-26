@@ -1573,6 +1573,7 @@ async function answer(raw){
   });
 
   const data=await response.json();
+  alert("Worker Response: " + JSON.stringify(data));
   console.log("AETHRON WORKER RESPONSE:", data);
   if(!response.ok){
 
