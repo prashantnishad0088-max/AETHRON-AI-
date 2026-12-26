@@ -1573,7 +1573,7 @@ async function answer(raw){
   });
 
   const data=await response.json();
-
+  console.log("AETHRON WORKER RESPONSE:", data);
   if(!response.ok){
 
    throw new Error(data.error||'AI request failed');
