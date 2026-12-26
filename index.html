@@ -1,152 +1,627 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
+
 <title>AETHRON AI</title>
-<meta name="description" content="AETHRON AI — Your intelligent AI assistant."><script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script><script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script><style>
+<meta name="description" content="AETHRON AI — Beyond Artificial Intelligence.">
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<style>
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;background:#fff;color:#172033;font-family:system-ui,sans-serif}
+
+body{
+ margin:0;
+ height:100dvh;
+ background:#fff;
+ color:#172033;
+ font-family:system-ui,sans-serif;
+}
+
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-.app{height:100dvh;display:flex;overflow:hidden;max-width:1200px;margin:auto}
-.sidebar{width:260px;flex:none;background:#f5f8ff;border-right:1px solid #e1e8f5;display:flex;flex-direction:column;padding:15px;transition:.2s}
-.sidebar-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.sidebar-brand{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:800;color:#1769d2;letter-spacing:1px}
-.icon-btn{border:0;background:transparent;color:#31425d;font-size:21px;padding:7px;border-radius:8px}
-.new-chat{width:100%;padding:12px;border:1px solid #d6e2f5;background:#fff;border-radius:11px;text-align:left;color:#172033;font-weight:600;margin-bottom:18px}
-.history-heading{font-size:12px;color:#71809a;font-weight:700;margin-bottom:9px}
-#historyList{overflow-y:auto;flex:1}
-.history-item{display:flex;align-items:center;gap:4px;padding:5px;border-radius:9px;margin-bottom:5px}
-.history-item.active,.history-item:hover{background:#e6efff}
-.history-open{flex:1;min-width:0;border:0;background:transparent;text-align:left;color:#263750;padding:7px 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px}
-.history-menu{border:0;background:transparent;color:#61708b;padding:6px}
-.sidebar-bottom{border-top:1px solid #dce5f3;padding-top:12px;font-size:12px;color:#71809a}
-.account{display:flex;align-items:center;gap:9px;padding:10px 5px;border-top:1px solid #dce5f3;margin-top:10px}
-.avatar{width:35px;height:35px;border-radius:50%;background:#dceaff;display:grid;place-items:center;color:#1769d2;font-weight:800;overflow:hidden}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.account-info{min-width:0;flex:1;font-size:12px;overflow:hidden}
-.account-info strong,.account-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.app{
+ height:100dvh;
+ display:flex;
+ overflow:hidden;
+ max-width:1200px;
+ margin:auto;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+ width:260px;
+ flex:none;
+ background:#f5f8ff;
+ border-right:1px solid #e1e8f5;
+ display:flex;
+ flex-direction:column;
+ padding:15px;
+ transition:.2s;
+}
+
+.sidebar-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:18px;
+}
+
+.sidebar-brand{
+ display:flex;
+ align-items:center;
+ gap:8px;
+ font-size:19px;
+ font-weight:800;
+ color:#1769d2;
+ letter-spacing:1px;
+}
+
+.icon-btn{
+ border:0;
+ background:transparent;
+ color:#31425d;
+ font-size:21px;
+ padding:7px;
+ border-radius:8px;
+}
+
+.new-chat{
+ width:100%;
+ padding:12px;
+ border:1px solid #d6e2f5;
+ background:#fff;
+ border-radius:11px;
+ text-align:left;
+ color:#172033;
+ font-weight:600;
+ margin-bottom:18px;
+}
+
+.history-heading{
+ font-size:12px;
+ color:#71809a;
+ font-weight:700;
+ margin-bottom:9px;
+}
+
+#historyList{
+ overflow-y:auto;
+ flex:1;
+}
+
+.history-item{
+ display:flex;
+ align-items:center;
+ gap:4px;
+ padding:5px;
+ border-radius:9px;
+ margin-bottom:5px;
+}
+
+.history-item.active,
+.history-item:hover{
+ background:#e6efff;
+}
+
+.history-open{
+ flex:1;
+ min-width:0;
+ border:0;
+ background:transparent;
+ text-align:left;
+ color:#263750;
+ padding:7px 5px;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+ font-size:13px;
+}
+
+.history-menu{
+ border:0;
+ background:transparent;
+ color:#61708b;
+ padding:6px;
+}
+
+.sidebar-bottom{
+ border-top:1px solid #dce5f3;
+ padding-top:12px;
+ font-size:12px;
+ color:#71809a;
+}
+
+/* ACCOUNT */
+
+.account{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ padding:10px 5px;
+ border-top:1px solid #dce5f3;
+ margin-top:10px;
+}
+
+.avatar{
+ width:35px;
+ height:35px;
+ border-radius:50%;
+ background:#dceaff;
+ display:grid;
+ place-items:center;
+ color:#1769d2;
+ font-weight:800;
+ overflow:hidden;
+}
+
+.avatar img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
+.account-info{
+ min-width:0;
+ flex:1;
+ font-size:12px;
+ overflow:hidden;
+}
+
+.account-info strong,
+.account-info span{
+ display:block;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
 .account-info span{color:#71809a}
-.account button{border:0;background:#eaf1ff;border-radius:8px;padding:7px;color:#1769d2;font-size:12px}
-.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
-header{height:65px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 17px;border-bottom:1px solid #e6edf7;background:#fff}
-.header-left{display:flex;align-items:center;gap:10px}
-.brand{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:800;letter-spacing:1px}
-.brand-icon{width:38px;height:38px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 0 8px #168cff)}
-.status{font-size:11px;color:#168cff;margin-top:2px}
-.header-right{font-size:12px;color:#71809a}
-#chatArea{flex:1;overflow-y:auto;padding:25px 15px;scroll-behavior:smooth}
-#messages{max-width:760px;width:100%;margin:auto;display:flex;flex-direction:column;gap:18px}
-#welcome{margin:auto;text-align:center;padding:35px 10px}
-.logo{width:min(270px,75vw);height:205px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;background:transparent}
-.logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 18px #087cff)}
-#welcome h2{font-size:27px;color:#1769d2;margin:12px 0 10px}
-#welcome p{color:#65748c;line-height:1.7}
-.auth-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
-.auth-btn{border:0;border-radius:12px;padding:12px 17px;font-weight:650}
-.google-btn{background:#1769d2;color:#fff}
-.guest-btn{background:#edf3ff;color:#244575}
-.bubble{max-width:88%;padding:12px 16px;border-radius:17px;line-height:1.7;overflow-wrap:anywhere;font-size:15px}
+
+.account button{
+ border:0;
+ background:#eaf1ff;
+ border-radius:8px;
+ padding:7px;
+ color:#1769d2;
+ font-size:12px;
+}
+
+/* MAIN */
+
+.main{
+ flex:1;
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ height:100%;
+}
+
+header{
+ height:65px;
+ flex:none;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ padding:10px 17px;
+ border-bottom:1px solid #e6edf7;
+ background:#fff;
+}
+
+.header-left{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:7px;
+ font-size:17px;
+ font-weight:800;
+ letter-spacing:1px;
+}
+
+.brand-icon{
+ width:38px;
+ height:38px;
+ object-fit:contain;
+ vertical-align:middle;
+ filter:drop-shadow(0 0 8px #168cff);
+}
+
+.status{
+ font-size:11px;
+ color:#168cff;
+ margin-top:2px;
+}
+
+.header-right{
+ font-size:12px;
+ color:#71809a;
+}
+
+/* CHAT */
+
+#chatArea{
+ flex:1;
+ overflow-y:auto;
+ padding:25px 15px;
+ scroll-behavior:smooth;
+}
+
+#messages{
+ max-width:760px;
+ width:100%;
+ margin:auto;
+ display:flex;
+ flex-direction:column;
+ gap:18px;
+}
+
+#welcome{
+ margin:auto;
+ text-align:center;
+ padding:35px 10px;
+}
+
+.logo{
+ width:min(270px,75vw);
+ height:205px;
+ margin:0 auto 8px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:transparent;
+}
+
+.logo img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ filter:drop-shadow(0 0 18px #087cff);
+}
+
+#welcome h2{
+ font-size:27px;
+ color:#1769d2;
+ margin:12px 0 10px;
+}
+
+#welcome p{
+ color:#65748c;
+ line-height:1.7;
+}
+
+.auth-actions{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:10px;
+ margin-top:22px;
+}
+
+.auth-btn{
+ border:0;
+ border-radius:12px;
+ padding:12px 17px;
+ font-weight:650;
+}
+
+.google-btn{
+ background:#1769d2;
+ color:#fff;
+}
+
+.guest-btn{
+ background:#edf3ff;
+ color:#244575;
+}
+
+/* MESSAGE BUBBLES */
+
+.bubble{
+ max-width:88%;
+ padding:12px 16px;
+ border-radius:17px;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+ font-size:15px;
+}
+
 .bubble p{margin:5px 0}
-.bubble pre{overflow-x:auto;background:#101b35;color:#fff;padding:12px;border-radius:9px}
-.bubble code{background:#e7edf7;padding:2px 5px;border-radius:4px}
-.user{align-self:flex-end;background:#1769d2;color:white;border-bottom-right-radius:5px}
-.ai{align-self:flex-start;background:#f0f5ff;color:#172033;border:1px solid #dce8fa;border-bottom-left-radius:5px}
-.loading{color:#168cff;font-size:13px;padding:8px}
-footer{flex:none;padding:12px 15px 15px;background:#fff}
-.composer-wrap{max-width:760px;margin:auto;border:1px solid #d5dfed;border-radius:19px;padding:8px 10px;box-shadow:0 3px 15px #14325a10}
-#typed{width:100%;border:0;outline:none;resize:none;min-height:43px;max-height:130px;padding:9px;font-size:15px;color:#172033;background:transparent}
-.composer-bottom{display:flex;justify-content:space-between;align-items:center}
-.composer-actions{display:flex;gap:7px}
-.action{width:38px;height:38px;border:0;border-radius:50%;background:#eaf1ff;color:#244575;font-size:17px}
-#send{background:#1769d2;color:#fff}
-#stop{background:#344766;color:#fff}
-#listen.listening{background:#0876d1;color:white}
-.note{text-align:center;font-size:10px;color:#8795aa;margin:9px 0 0}
+
+.bubble pre{
+ overflow-x:auto;
+ background:#101b35;
+ color:#fff;
+ padding:12px;
+ border-radius:9px;
+}
+
+.bubble code{
+ background:#e7edf7;
+ padding:2px 5px;
+ border-radius:4px;
+}
+
+.user{
+ align-self:flex-end;
+ background:#1769d2;
+ color:white;
+ border-bottom-right-radius:5px;
+}
+
+.ai{
+ align-self:flex-start;
+ background:#f0f5ff;
+ color:#172033;
+ border:1px solid #dce8fa;
+ border-bottom-left-radius:5px;
+}
+
+.loading{
+ color:#168cff;
+ font-size:13px;
+ padding:8px;
+}
+
+/* INPUT */
+
+footer{
+ flex:none;
+ padding:12px 15px 15px;
+ background:#fff;
+}
+
+.composer-wrap{
+ max-width:760px;
+ margin:auto;
+ border:1px solid #d5dfed;
+ border-radius:19px;
+ padding:8px 10px;
+ box-shadow:0 3px 15px #14325a10;
+}
+
+#typed{
+ width:100%;
+ border:0;
+ outline:none;
+ resize:none;
+ min-height:43px;
+ max-height:130px;
+ padding:9px;
+ font-size:15px;
+ color:#172033;
+ background:transparent;
+}
+
+.composer-bottom{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.composer-actions{
+ display:flex;
+ gap:7px;
+}
+
+.action{
+ width:38px;
+ height:38px;
+ border:0;
+ border-radius:50%;
+ background:#eaf1ff;
+ color:#244575;
+ font-size:17px;
+}
+
+#send{
+ background:#1769d2;
+ color:#fff;
+}
+
+#stop{
+ background:#344766;
+ color:#fff;
+}
+
+#listen.listening{
+ background:#0876d1;
+ color:white;
+}
+
+.note{
+ text-align:center;
+ font-size:10px;
+ color:#8795aa;
+ margin:9px 0 0;
+}
+
+/* MOBILE */
 
 @media(max-width:700px){
-.sidebar{position:fixed;z-index:10;left:0;top:0;bottom:0;width:270px;box-shadow:5px 0 25px #0002;transform:translateX(-110%)}
-.sidebar.open{transform:translateX(0)}
-.main{width:100%}
-.bubble{max-width:94%}
-#chatArea{padding:18px 12px}
-header{padding:10px 12px}
-.logo{height:175px}
+
+ .sidebar{
+  position:fixed;
+  z-index:10;
+  left:0;
+  top:0;
+  bottom:0;
+  width:270px;
+  box-shadow:5px 0 25px #0002;
+  transform:translateX(-110%);
+ }
+
+ .sidebar.open{
+  transform:translateX(0);
+ }
+
+ .main{width:100%}
+
+ .bubble{max-width:94%}
+
+ #chatArea{padding:18px 12px}
+
+ header{padding:10px 12px}
+
+ .logo{height:175px}
 }
-</style></head><body>
-<div class="app"><aside class="sidebar" id="sidebar">
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar" id="sidebar">
+
  <div class="sidebar-top">
+
   <div class="sidebar-brand">
    <img class="brand-icon" src="aethron-icon.gif" alt="AETHRON">
    AETHRON
   </div>
+
   <button class="icon-btn" id="closeSidebar">✕</button>
- </div><button class="new-chat" id="newChat">＋ New Chat</button>
+
+ </div>
+
+ <button class="new-chat" id="newChat">＋ New Chat</button>
 
  <div class="history-heading">YOUR CONVERSATIONS</div>
- <div id="historyList"></div> <div class="account">
+
+ <div id="historyList"></div>
+
+ <div class="account">
+
   <div class="avatar" id="avatar">A</div>
+
   <div class="account-info">
    <strong id="accountName">Guest Mode</strong>
    <span id="accountEmail">Chats on this device</span>
   </div>
+
   <button id="accountButton">Sign in</button>
- </div> <div class="sidebar-bottom">AETHRON AI<br>Beyond Artificial Intelligence.</div>
-</aside><section class="main">
+
+ </div>
+
+ <div class="sidebar-bottom">
+  AETHRON AI<br>
+  Beyond Artificial Intelligence.
+ </div>
+
+</aside>
+
+<section class="main">
+
 <header>
+
  <div class="header-left">
+
   <button class="icon-btn" id="menuButton">☰</button>
+
   <div>
+
    <div class="brand">
     <img class="brand-icon" src="aethron-icon.gif" alt="AETHRON">
     AETHRON AI
    </div>
+
    <div class="status">● Online Assistant</div>
+
   </div>
+
  </div>
+
  <div class="header-right">AI Assistant</div>
-</header><section id="chatArea"><div id="messages"></div></section><footer>
+
+</header>
+
+<section id="chatArea">
+ <div id="messages"></div>
+</section>
+
+<footer>
+
  <div class="composer-wrap">
-  <textarea id="typed" placeholder="Message AETHRON..." rows="1"></textarea>
+
+  <textarea
+   id="typed"
+   placeholder="Message AETHRON..."
+   rows="1"
+  ></textarea>
+
   <div class="composer-bottom">
+
    <div class="composer-actions">
     <button class="action" id="listen" title="Voice input">🎙️</button>
    </div>
+
    <div class="composer-actions">
     <button class="action" id="stop" title="Stop">■</button>
     <button class="action" id="send" title="Send">➤</button>
    </div>
+
   </div>
+
  </div>
- <p class="note">AETHRON AI can make mistakes. Verify important information.</p>
+
+ <p class="note">
+  AETHRON AI can make mistakes. Verify important information.
+ </p>
+
 </footer>
+
 </section>
-</div><script>
+</div>
+
+<script>
+/* =====================================
+   AETHRON AI — PART 2/4
+   FIREBASE + ACCOUNT SYSTEM
+===================================== */
+
 const WORKER_URL='https://old-leaf-4c80.prashantzxavnuu.workers.dev';
 
 const GUEST_KEY='aethron_guest_chats_v1';
 const ACCOUNT_KEY='aethron_user_chats_';
 const LEGACY_KEY='aethron_chat_history_v1';
 
-const firebaseConfig={
- apiKey:"AIzaSyBnUZg5LYQ79CylAmlF2GFm-ouQmkXubao",
- authDomain:"aethrone-ai.firebaseapp.com",
- projectId:"aethrone-ai",
- storageBucket:"aethrone-ai.firebasestorage.app",
- messagingSenderId:"829193835530",
- appId:"1:829193835530:web:bd38267d7a803439c33bf3"
+const firebaseConfig = {
+apiKey: "AIzaSyBnUZg5LYQ79CylAmlF2GFm-ouQmkXubao",
+authDomain: "aethrone-ai.firebaseapp.com",
+projectId: "aethrone-ai",
+storageBucket: "aethrone-ai.firebasestorage.app",
+messagingSenderId: "829193835530",
+appId: "1:829193835530:web:bd38267d7a803439c33bf3"
 };
-
+ 
 firebase.initializeApp(firebaseConfig);
 
 const auth=firebase.auth();
 const db=firebase.firestore();
-const provider=new firebase.auth.GoogleAuthProvider();
 
-provider.setCustomParameters({prompt:'select_account'});
+const provider=new firebase.auth.GoogleAuthProvider();
+provider.setCustomParameters({
+ prompt:'select_account'
+});
 
 const $=id=>document.getElementById(id);
+
 const messages=$('messages');
 const chatArea=$('chatArea');
 const typed=$('typed');
@@ -159,11 +634,14 @@ let requestController=null;
 let isListening=false;
 let currentUser=null;
 let cloudTimer=null;
-let authVersion=0;
-let loadingAccount=false;
+let authReady=false;
+let accountLoading=false;
+let currentLoadToken=0;
+let recognition=null;
 
 function createId(){
- return Date.now().toString()+Math.random().toString(36).slice(2);
+ return Date.now().toString()+
+ Math.random().toString(36).slice(2);
 }
 
 function getActiveChat(){
@@ -174,40 +652,397 @@ function closeSidebar(){
  sidebar.classList.remove('open');
 }
 
-function storageKey(){
- return currentUser&&!currentUser.isAnonymous
-  ?ACCOUNT_KEY+currentUser.uid
-  :GUEST_KEY;
+/* =====================================
+   STORAGE HELPERS
+===================================== */
+
+function getStorageKey(){
+ if(currentUser&&!currentUser.isAnonymous){
+  return ACCOUNT_KEY+currentUser.uid;
+ }
+
+ return GUEST_KEY;
 }
 
 function readChats(key){
  try{
-  const data=JSON.parse(localStorage.getItem(key)||'[]');
-  return Array.isArray(data)?data:[];
+  const value=JSON.parse(localStorage.getItem(key)||'[]');
+  return Array.isArray(value)?value:[];
  }catch(e){
   console.error('Storage read error:',e);
   return [];
  }
 }
 
-function saveChats(){
+function writeChats(key,data){
  try{
-  localStorage.setItem(storageKey(),JSON.stringify(chats));
+  localStorage.setItem(key,JSON.stringify(data));
+  return true;
  }catch(e){
-  console.error('Storage save error:',e);
+  console.error('Storage write error:',e);
+  alert('Device storage is full. Some chats may not be saved.');
+  return false;
  }
+}
+
+function saveChats(){
+ writeChats(getStorageKey(),chats);
 
  if(currentUser&&!currentUser.isAnonymous){
   clearTimeout(cloudTimer);
-  cloudTimer=setTimeout(syncAllChats,1000);
+
+  cloudTimer=setTimeout(()=>{
+   syncAllChats();
+  },900);
  }
 }
 
-function userChatsRef(user=currentUser){
- return db.collection('users').doc(user.uid).collection('chats');
+/* =====================================
+   FIRESTORE REFERENCE
+===================================== */
+
+function userChatRef(chatId){
+ if(!currentUser||currentUser.isAnonymous){
+  throw new Error('No Google account is signed in.');
+ }
+
+ return db.collection('users')
+  .doc(currentUser.uid)
+  .collection('chats')
+  .doc(chatId);
 }
 
+/* =====================================
+   ACCOUNT UI
+===================================== */
+
+function updateAccount(user){
+ currentUser=user||null;
+
+ if(user&&!user.isAnonymous){
+
+  $('accountName').textContent=
+   user.displayName||'Google User';
+
+  $('accountEmail').textContent=
+   user.email||'Signed in';
+
+  $('accountButton').textContent='Switch';
+
+  if(user.photoURL){
+   const img=document.createElement('img');
+   img.src=user.photoURL;
+   img.alt='Profile';
+
+   $('avatar').replaceChildren(img);
+  }else{
+   $('avatar').textContent='A';
+  }
+
+ }else{
+
+  $('accountName').textContent='Guest Mode';
+  $('accountEmail').textContent='Chats on this device';
+  $('accountButton').textContent='Sign in';
+  $('avatar').textContent='A';
+
+ }
+}
+
+/* =====================================
+   GOOGLE LOGIN
+===================================== */
+
+let loginInProgress=false;
+
+async function googleLogin(){
+
+ if(loginInProgress)return;
+
+ loginInProgress=true;
+
+ try{
+
+  if(auth.currentUser&&!auth.currentUser.isAnonymous){
+   await auth.signOut();
+  }
+
+  await auth.signInWithRedirect(provider);
+
+ }catch(e){
+
+  console.error('Google login error:',e);
+
+  alert('Google login failed. Please try again.');
+
+  loginInProgress=false;
+ }
+}
+
+async function accountAction(){
+
+ if(currentUser&&!currentUser.isAnonymous){
+
+  const confirmSwitch=confirm(
+   'Switch Google account? Your saved chats will remain in their accounts.'
+  );
+
+  if(!confirmSwitch)return;
+ }
+
+ await googleLogin();
+}
+
+$('accountButton').onclick=accountAction;
+
+/* =====================================
+   WELCOME BUTTONS
+===================================== */
+
+function showWelcome(){
+
+ messages.innerHTML=`
+ <div id="welcome">
+
+  <div class="logo">
+   <img src="aethron-main.gif" alt="AETHRON AI Logo">
+  </div>
+
+  <h2>Welcome to AETHRON AI</h2>
+
+  <p>
+   Your intelligent assistant.<br>
+   Ask anything, explore ideas and create something amazing.
+  </p>
+
+  <div class="auth-actions">
+
+   <button class="auth-btn google-btn" id="welcomeGoogle">
+    Continue with Google
+   </button>
+
+   <button class="auth-btn guest-btn" id="welcomeGuest">
+    Continue as Guest
+   </button>
+
+  </div>
+
+ </div>`;
+
+ $('welcomeGoogle').onclick=googleLogin;
+
+ $('welcomeGuest').onclick=()=>{
+  if(currentUser&&!currentUser.isAnonymous){
+   alert('You are already signed in. Switch account to use another account.');
+   return;
+  }
+
+  if(!getActiveChat()){
+   createChat();
+  }else{
+   renderChat();
+  }
+
+  typed.focus();
+ };
+}
+
+/* =====================================
+   LOAD LOCAL CHATS
+===================================== */
+
+function loadLocalChats(){
+
+ const guestChats=readChats(GUEST_KEY);
+
+ /* One-time migration from old storage */
+
+ const legacyChats=readChats(LEGACY_KEY);
+
+ if(guestChats.length===0&&legacyChats.length>0){
+
+  chats=legacyChats;
+
+  writeChats(GUEST_KEY,chats);
+
+ }else{
+
+  chats=guestChats;
+
+ }
+
+ localStorage.removeItem(LEGACY_KEY);
+
+ if(chats.length){
+  activeChatId=chats[0].id;
+ }else{
+  activeChatId=null;
+ }
+
+ renderChat();
+ renderHistory();
+}
+
+/* =====================================
+   AUTH REDIRECT RESULT
+===================================== */
+
+auth.getRedirectResult()
+ .then(result=>{
+
+  if(result&&result.user){
+   console.log('Google sign-in successful.');
+  }
+
+ })
+ .catch(e=>{
+
+  console.error('Google redirect error:',e);
+
+  alert('Google sign-in failed. Please try again.');
+
+ });
+
+/* =====================================
+   AUTH STATE LISTENER
+===================================== */
+
+auth.onAuthStateChanged(async user=>{
+
+ const loadToken=++currentLoadToken;
+
+ accountLoading=true;
+ authReady=true;
+
+ clearTimeout(cloudTimer);
+
+ if(requestController){
+  requestController.abort();
+  requestController=null;
+ }
+
+ if('speechSynthesis'in window){
+  speechSynthesis.cancel();
+ }
+
+ updateAccount(user);
+
+ if(user&&!user.isAnonymous){
+
+  try{
+
+   chats=readChats(ACCOUNT_KEY+user.uid);
+
+   activeChatId=chats[0]?.id||null;
+
+   renderChat();
+   renderHistory();
+
+   await loadCloudChats();
+
+   if(loadToken!==currentLoadToken)return;
+
+   await migrateGuestChats();
+
+   if(loadToken!==currentLoadToken)return;
+
+   await syncAllChats();
+
+  }catch(e){
+
+   console.error('Account loading error:',e);
+
+   alert('Could not load all cloud chats. Check your internet connection.');
+
+  }
+
+ }else{
+
+  chats=readChats(GUEST_KEY);
+
+  if(chats.length){
+   activeChatId=chats[0].id;
+  }else{
+   activeChatId=null;
+  }
+
+  renderChat();
+  renderHistory();
+
+ }
+
+ if(loadToken===currentLoadToken){
+  accountLoading=false;
+ }
+
+});
+
+/* =====================================
+   SIDEBAR CONTROLS
+===================================== */
+
+$('menuButton').onclick=()=>{
+ sidebar.classList.toggle('open');
+};
+
+$('closeSidebar').onclick=closeSidebar;
+
+$('newChat').onclick=()=>{
+
+ stopEverything();
+
+ typed.value='';
+ createChat();
+
+ closeSidebar();
+
+};
+
+/* =====================================
+   END OF PART 2/4
+===================================== */
+</script>
+ <script>
+/* =====================================
+   AETHRON AI — PART 3/4
+   CHAT HISTORY + CLOUD SYNC
+===================================== */
+
+/* CHAT DATA HELPERS */
+
+function chatTime(chat){
+ const value=chat?.updatedAt;
+
+ if(value?.toMillis){
+  return value.toMillis();
+ }
+
+ if(typeof value==='number'){
+  return value;
+ }
+
+ return 0;
+}
+
+function normalizeChat(chat){
+
+ return {
+  id:String(chat.id||createId()),
+  title:String(chat.title||'New Chat').slice(0,60),
+  messages:Array.isArray(chat.messages)
+   ?chat.messages.slice(-100).map(m=>({
+     text:String(m.text||'').slice(0,12000),
+     sender:m.sender==='user'?'user':'ai'
+    }))
+   :[],
+  updatedAt:chatTime(chat)||Date.now()
+ };
+}
+
+/* CREATE CHAT */
+
 function createChat(){
+
  const chat={
   id:createId(),
   title:'New Chat',
@@ -223,480 +1058,738 @@ function createChat(){
  renderHistory();
 }
 
+/* SAVE MESSAGE */
+
 function saveMessage(text,sender){
+
  const chat=getActiveChat();
+
  if(!chat)return;
 
- chat.messages.push({text,sender});
+ chat.messages.push({
+  text:String(text),
+  sender:sender==='user'?'user':'ai'
+ });
+
  chat.updatedAt=Date.now();
 
  if(chat.messages.length===1&&sender==='user'){
-  chat.title=text.slice(0,38)+(text.length>38?'...':'');
+
+  chat.title=text.slice(0,38)+
+   (text.length>38?'...':'');
+
  }
 
  saveChats();
  renderHistory();
 }
 
-function addMessage(text,sender){
- const bubble=document.createElement('div');
- bubble.className='bubble '+(sender==='user'?'user':'ai');
+/* ADD MESSAGE TO SCREEN */
 
- bubble.innerHTML=DOMPurify.sanitize(marked.parse(text));
+function addMessage(text,sender){
+
+ const bubble=document.createElement('div');
+
+ bubble.className=
+  'bubble '+(sender==='user'?'user':'ai');
+
+ bubble.innerHTML=DOMPurify.sanitize(
+  marked.parse(String(text))
+ );
 
  messages.appendChild(bubble);
+
  chatArea.scrollTop=chatArea.scrollHeight;
 }
 
-function renderWelcome(){
- messages.innerHTML=`
- <div id="welcome">
-  <div class="logo">
-   <img src="aethron-main.gif" alt="AETHRON AI Logo">
-  </div>
-  <h2>Welcome to AETHRON AI</h2>
-  <p>Your intelligent assistant.<br>Ask anything, explore ideas and create something amazing.</p>
-  <div class="auth-actions">
-   <button class="auth-btn google-btn" id="welcomeGoogle">Continue with Google</button>
-   <button class="auth-btn guest-btn" id="welcomeGuest">Continue as Guest</button>
-  </div>
- </div>`;
-
- $('welcomeGoogle').onclick=googleLogin;
-
- $('welcomeGuest').onclick=()=>{
-  if(currentUser&&!currentUser.isAnonymous){
-   alert('You are already signed in with Google.');
-   return;
-  }
-  renderChat();
-  typed.focus();
- };
-}
+/* RENDER CHAT */
 
 function renderChat(){
+
  messages.innerHTML='';
 
  const chat=getActiveChat();
 
  if(!chat||!chat.messages?.length){
-  renderWelcome();
+
+  showWelcome();
   return;
+
  }
 
- chat.messages.forEach(m=>addMessage(m.text,m.sender));
+ chat.messages.forEach(m=>{
+  addMessage(m.text,m.sender);
+ });
+
 }
 
+/* RENDER HISTORY */
+
 function renderHistory(){
+
  historyList.innerHTML='';
 
  chats.forEach(chat=>{
+
   const row=document.createElement('div');
 
   row.className='history-item'+
    (chat.id===activeChatId?' active':'');
 
   const open=document.createElement('button');
+
   open.className='history-open';
   open.textContent=chat.title||'New Chat';
 
   open.onclick=()=>{
+
+   stopEverything();
+
    activeChatId=chat.id;
+
    renderChat();
    renderHistory();
+
    closeSidebar();
+
   };
 
   const menu=document.createElement('button');
+
   menu.className='history-menu';
   menu.textContent='⋯';
 
   menu.onclick=async()=>{
+
    const choice=prompt('R = Rename, D = Delete');
 
    if(choice?.toLowerCase()==='r'){
-    const name=prompt('New chat name:',chat.title);
+
+    const name=prompt(
+     'New chat name:',
+     chat.title
+    );
 
     if(name?.trim()){
+
      chat.title=name.trim().slice(0,60);
+
+     chat.updatedAt=Date.now();
+
      saveChats();
      renderHistory();
+
     }
+
+   }else if(
+    choice?.toLowerCase()==='d'&&
+    confirm('Delete this chat permanently?')
+   ){
+
+    await deleteChat(chat.id);
+
    }
 
-   if(choice?.toLowerCase()==='d'&&confirm('Delete this chat?')){
-    await deleteChat(chat);
-   }
   };
 
   row.append(open,menu);
+
   historyList.appendChild(row);
+
  });
+
 }
 
-async function deleteChat(chat){
- chats=chats.filter(c=>c.id!==chat.id);
+/* DELETE CHAT */
 
- if(activeChatId===chat.id){
-  activeChatId=chats[0]?.id||null;
- }
+async function deleteChat(chatId){
 
- saveChats();
+ const chat=chats.find(c=>c.id===chatId);
 
- if(currentUser&&!currentUser.isAnonymous){
-  try{
-   await userChatsRef().doc(chat.id).delete();
-  }catch(e){
-   console.error('Cloud delete error:',e);
-   alert('Chat was removed locally, but cloud deletion failed. Check your connection.');
-  }
- }
-
- renderChat();
- renderHistory();
-}
-
-function loadGuestChats(){
- chats=readChats(GUEST_KEY);
-
- // Import previous local history into Guest Mode once.
- if(!chats.length){
-  const old=readChats(LEGACY_KEY);
-
-  if(old.length){
-   chats=old;
-   localStorage.setItem(GUEST_KEY,JSON.stringify(chats));
-  }
- }
-
- if(!chats.length){
-  createChat();
-  return;
- }
-
- activeChatId=chats[0].id;
- renderChat();
- renderHistory();
-}
-
-function loadAccountChats(){
- if(!currentUser)return;
-
- chats=readChats(ACCOUNT_KEY+currentUser.uid);
- activeChatId=chats[0]?.id||null;
-
- renderChat();
- renderHistory();
-}
-
-function chatTime(chat){
- const value=chat?.updatedAt;
- if(value?.toMillis)return value.toMillis();
- if(typeof value==='number')return value;
- if(value?.seconds)return value.seconds*1000;
- return 0;
-}
-
-async function syncAllChats(){
- if(!currentUser||currentUser.isAnonymous)return;
-
- const user=currentUser;
- const version=authVersion;
- const snapshot=[...chats];
-
- for(const chat of snapshot){
-  if(!currentUser||currentUser.uid!==user.uid||version!==authVersion)return;
-
-  try{
-   await userChatsRef(user).doc(chat.id).set({
-    title:chat.title||'New Chat',
-    messages:(chat.messages||[]).slice(-100),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
-  }catch(e){
-   console.error('Cloud sync error:',e);
-  }
- }
-}
-
-async function migrateGuestChats(user){
- const guestChats=readChats(GUEST_KEY);
-
- if(!guestChats.length)return;
-
- for(const chat of guestChats){
-  const ref=userChatsRef(user).doc(chat.id);
-
-  const existing=await ref.get();
-
-  // Never overwrite an existing account chat.
-  if(!existing.exists){
-   await ref.set({
-    title:chat.title||'New Chat',
-    messages:(chat.messages||[]).slice(-100),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
-  }
- }
-}
-
-async function loadCloudChats(user,version){
- try{
-  const snap=await userChatsRef(user)
-   .orderBy('updatedAt','desc')
-   .limit(100)
-   .get();
-
-  if(version!==authVersion||!currentUser||currentUser.uid!==user.uid)return;
-
-  const cloud=snap.docs.map(d=>({
-   id:d.id,
-   ...d.data()
-  }));
-
-  // Merge account's local cache with its cloud chats.
-  const map=new Map();
-
-  readChats(ACCOUNT_KEY+user.uid).forEach(c=>{
-   map.set(c.id,c);
-  });
-
-  cloud.forEach(c=>{
-   const old=map.get(c.id);
-
-   if(!old||chatTime(c)>=chatTime(old)){
-    map.set(c.id,c);
-   }
-  });
-
-  chats=Array.from(map.values())
-   .sort((a,b)=>chatTime(b)-chatTime(a))
-   .slice(0,100);
-
-  localStorage.setItem(ACCOUNT_KEY+user.uid,JSON.stringify(chats));
-
-  activeChatId=chats[0]?.id||null;
-
-  renderChat();
-  renderHistory();
-
-  // Upload local-only account chats that were not in the cloud.
-  if(version===authVersion){
-   syncAllChats();
-  }
-
- }catch(e){
-  console.error('Cloud load error:',e);
-
-  if(version===authVersion){
-   loadAccountChats();
-   alert('Could not load cloud chats. Showing saved chats from this device.');
-  }
- }
-}
-
-function updateAccount(user){
- currentUser=user;
-
- if(user&&!user.isAnonymous){
-  $('accountName').textContent=user.displayName||'Google User';
-  $('accountEmail').textContent=user.email||'Signed in';
-  $('accountButton').textContent='Switch';
-
-  $('avatar').innerHTML='';
-
-  if(user.photoURL){
-   const img=document.createElement('img');
-   img.src=user.photoURL;
-   img.alt='Profile';
-   $('avatar').appendChild(img);
-  }else{
-   $('avatar').textContent='A';
-  }
- }else{
-  $('accountName').textContent='Guest Mode';
-  $('accountEmail').textContent='Chats on this device';
-  $('accountButton').textContent='Sign in';
-  $('avatar').textContent='A';
- }
-}
-
-async function googleLogin(){
- try{
-  await auth.signInWithRedirect(provider);
- }catch(e){
-  console.error(e);
-  alert('Google login error: '+e.message);
- }
-}
-
-async function accountAction(){
- if(currentUser&&!currentUser.isAnonymous){
-  if(!confirm('Switch Google account? Your account chats will remain saved.'))return;
-
-  try{
-   await auth.signOut();
-   await auth.signInWithRedirect(provider);
-  }catch(e){
-   alert('Account switch error: '+e.message);
-  }
- }else{
-  googleLogin();
- }
-}
-
-auth.getRedirectResult().catch(e=>{
- console.error('Redirect error:',e);
- alert('Google sign-in failed: '+e.message);
-});
-
-auth.onAuthStateChanged(async user=>{
- const version=++authVersion;
-
- clearTimeout(cloudTimer);
- stopEverything();
-
- updateAccount(user);
-
- if(user&&!user.isAnonymous){
-  loadingAccount=true;
-
-  // Keep Guest chats separate and copy them to this account.
-  try{
-   await migrateGuestChats(user);
-  }catch(e){
-   console.error('Guest migration error:',e);
-   alert('Guest chat migration could not finish. Your Guest chats are still saved on this device.');
-  }
-
-  if(version!==authVersion)return;
-
-  loadAccountChats();
-
-  await loadCloudChats(user,version);
-
-  if(version!==authVersion)return;
-
-  loadingAccount=false;
-
- }else{
-  loadingAccount=false;
-  loadGuestChats();
- }
-});
-
-$('accountButton').onclick=accountAction;
-
-$('menuButton').onclick=()=>sidebar.classList.toggle('open');
-$('closeSidebar').onclick=closeSidebar;
-
-$('newChat').onclick=()=>{
- stopEverything();
- typed.value='';
- createChat();
- closeSidebar();
-};
-
-async function answer(raw){
- const message=raw.trim();
-
- if(!message||loadingAccount)return;
-
- if(!getActiveChat())createChat();
+ if(!chat)return;
 
  if(requestController){
   requestController.abort();
   requestController=null;
  }
 
+ if(currentUser&&!currentUser.isAnonymous){
+
+  const uid=currentUser.uid;
+
+  try{
+
+   await db.collection('users')
+    .doc(uid)
+    .collection('chats')
+    .doc(chatId)
+    .delete();
+
+  }catch(e){
+
+   console.error('Cloud delete failed:',e);
+
+   alert(
+    'Could not delete this chat from cloud. Please try again.'
+   );
+
+   return;
+
+  }
+
+  if(!currentUser||currentUser.uid!==uid)return;
+
+ }
+
+ chats=chats.filter(c=>c.id!==chatId);
+
+ if(activeChatId===chatId){
+  activeChatId=chats[0]?.id||null;
+ }
+
+ writeChats(getStorageKey(),chats);
+
+ renderChat();
+ renderHistory();
+
+}
+
+/* LOAD CLOUD CHATS */
+
+async function loadCloudChats(){
+
+ if(!currentUser||currentUser.isAnonymous)return;
+
+ const uid=currentUser.uid;
+ const token=currentLoadToken;
+
+ try{
+
+  const snap=await db.collection('users')
+   .doc(uid)
+   .collection('chats')
+   .orderBy('updatedAt','desc')
+   .limit(100)
+   .get();
+
+  if(
+   !currentUser||
+   currentUser.uid!==uid||
+   token!==currentLoadToken
+  )return;
+
+  const cloudChats=snap.docs.map(doc=>{
+
+   return normalizeChat({
+    id:doc.id,
+    ...doc.data()
+   });
+
+  });
+
+  const localChats=readChats(ACCOUNT_KEY+uid);
+
+  const map=new Map();
+
+  localChats.forEach(chat=>{
+   map.set(chat.id,normalizeChat(chat));
+  });
+
+  cloudChats.forEach(chat=>{
+
+   const old=map.get(chat.id);
+
+   if(!old||chatTime(chat)>chatTime(old)){
+    map.set(chat.id,chat);
+   }
+
+  });
+
+  chats=Array.from(map.values())
+   .sort((a,b)=>chatTime(b)-chatTime(a))
+   .slice(0,100);
+
+  writeChats(ACCOUNT_KEY+uid,chats);
+
+  if(!getActiveChat()){
+   activeChatId=chats[0]?.id||null;
+  }
+
+  renderChat();
+  renderHistory();
+
+ }catch(e){
+
+  console.error('Cloud loading error:',e);
+
+  throw e;
+
+ }
+
+}
+
+/* SYNC CHATS TO CLOUD */
+
+async function syncAllChats(){
+
+ if(!currentUser||currentUser.isAnonymous)return;
+
+ const uid=currentUser.uid;
+
+ const snapshot=chats.slice(0,100);
+
+ for(const chat of snapshot){
+
+  if(
+   !currentUser||
+   currentUser.uid!==uid
+  )return;
+
+  try{
+
+   await db.collection('users')
+    .doc(uid)
+    .collection('chats')
+    .doc(chat.id)
+    .set({
+
+     title:String(chat.title||'New Chat').slice(0,60),
+
+     messages:(chat.messages||[])
+      .slice(-100)
+      .map(m=>({
+       text:String(m.text||'').slice(0,12000),
+       sender:m.sender==='user'?'user':'ai'
+      })),
+
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+
+    });
+
+  }catch(e){
+
+   console.error('Cloud sync error:',e);
+
+  }
+
+ }
+
+}
+
+/* GUEST CHAT MIGRATION */
+
+async function migrateGuestChats(){
+
+ if(!currentUser||currentUser.isAnonymous)return;
+
+ const uid=currentUser.uid;
+
+ const guestChats=readChats(GUEST_KEY);
+
+ if(!guestChats.length)return;
+
+ for(const guestChat of guestChats){
+
+  if(
+   !currentUser||
+   currentUser.uid!==uid
+  )return;
+
+  const chat=normalizeChat(guestChat);
+
+  try{
+
+   const ref=db.collection('users')
+    .doc(uid)
+    .collection('chats')
+    .doc(chat.id);
+
+   const existing=await ref.get();
+
+   if(
+    !currentUser||
+    currentUser.uid!==uid
+   )return;
+
+   if(!existing.exists){
+
+    await ref.set({
+
+     title:chat.title,
+
+     messages:chat.messages,
+
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+
+    });
+
+   }
+
+  }catch(e){
+
+   console.error('Guest migration error:',e);
+
+   alert(
+    'Some guest chats could not be transferred. They are still saved on this device.'
+   );
+
+   return;
+
+  }
+
+ }
+
+console.log('Guest chat migration completed.');
+
+await loadCloudChats(); 
+
+/* =====================================
+   END OF PART 3/4
+===================================== */
+</script>
+ <script>
+ /* =====================================
+   AETHRON AI — PART 4/4
+   AI WORKER + VOICE + FINAL CONTROLS
+===================================== */
+
+/* LANGUAGE DETECTION */
+
+function detectSpeechLanguage(text){
+
+ if(/[\u0900-\u097F]/.test(text))return 'hi-IN';
+ if(/[\u0980-\u09FF]/.test(text))return 'bn-IN';
+ if(/[\u0B80-\u0BFF]/.test(text))return 'ta-IN';
+
+ return 'en-US';
+}
+
+/* TEXT TO SPEECH */
+
+function speak(text){
+
+ if(!('speechSynthesis' in window))return;
+
+ speechSynthesis.cancel();
+
+ const cleanText=String(text)
+  .replace(/```[\s\S]*?```/g,'')
+  .replace(/[*#`_]/g,'');
+
+ const utterance=new SpeechSynthesisUtterance(cleanText);
+
+ utterance.lang=detectSpeechLanguage(cleanText);
+ utterance.rate=1;
+ utterance.pitch=1;
+
+ speechSynthesis.speak(utterance);
+}
+
+/* =====================================
+   AI ANSWER FUNCTION
+===================================== */
+
+async function answer(raw){
+
+ const message=String(raw||'').trim();
+
+ if(!message)return;
+
+ if(accountLoading){
+  alert('Please wait. Your chats are loading.');
+  return;
+ }
+
+ if(!getActiveChat()){
+  createChat();
+ }
+
+ if(requestController){
+
+  requestController.abort();
+  requestController=null;
+
+ }
+
  const chat=getActiveChat();
 
+ if(!chat)return;
+
+ const chatId=chat.id;
+
  const welcome=$('welcome');
+
  if(welcome)welcome.remove();
 
  addMessage(message,'user');
+
  saveMessage(message,'user');
 
  typed.value='';
  typed.style.height='43px';
 
  const loading=document.createElement('div');
+
  loading.className='loading';
- loading.textContent='AETHRON is thinking...';
+ loading.textContent='AETHRON AI is thinking...';
+
  messages.appendChild(loading);
+
+ chatArea.scrollTop=chatArea.scrollHeight;
 
  const history=chat.messages
   .slice(0,-1)
   .slice(-12)
   .map(m=>({
+
    role:m.sender==='user'?'user':'assistant',
    content:m.text
+
   }));
 
  const controller=new AbortController();
+
  requestController=controller;
 
  try{
+
   const response=await fetch(WORKER_URL,{
+
    method:'POST',
-   headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({message,history}),
+
+   headers:{
+    'Content-Type':'application/json'
+   },
+
+   body:JSON.stringify({
+
+    message:message,
+    history:history
+
+   }),
+
    signal:controller.signal
+
   });
 
   const data=await response.json();
 
-  if(!response.ok)throw new Error(data.error||'AI request failed');
-  if(!data.reply)throw new Error('Empty AI response');
+  if(!response.ok){
+
+   throw new Error(data.error||'AI request failed');
+
+  }
+
+  if(!data.reply){
+
+   throw new Error('Empty AI response');
+
+  }
 
   loading.remove();
 
-  if(getActiveChat()?.id!==chat.id)return;
+  if(getActiveChat()?.id!==chatId)return;
 
   addMessage(data.reply,'ai');
+
   saveMessage(data.reply,'ai');
+
   speak(data.reply);
 
- }catch(e){
+ }catch(error){
+
   loading.remove();
 
-  if(e.name==='AbortError')return;
+  if(error.name==='AbortError')return;
 
-  if(getActiveChat()?.id!==chat.id)return;
+  console.error('AI error:',error);
 
-  addMessage('Connection problem. Please try again.','ai');
+  if(getActiveChat()?.id!==chatId)return;
+
+  addMessage(
+   'Connection problem. Please check your internet connection and try again.',
+   'ai'
+  );
 
  }finally{
+
   if(requestController===controller){
    requestController=null;
   }
+
  }
+
 }
 
-$('send').onclick=()=>answer(typed.value);
+/* =====================================
+   SEND MESSAGE CONTROLS
+===================================== */
 
-typed.addEventListener('keydown',e=>{
- if(e.key==='Enter'&&!e.shiftKey){
-  e.preventDefault();
+$('send').onclick=()=>{
+
+ answer(typed.value);
+
+};
+
+typed.addEventListener('keydown',event=>{
+
+ if(
+  event.key==='Enter'&&
+  !event.shiftKey
+ ){
+
+  event.preventDefault();
+
   answer(typed.value);
+
  }
+
 });
 
 typed.addEventListener('input',()=>{
+
  typed.style.height='43px';
- typed.style.height=Math.min(typed.scrollHeight,130)+'px';
+
+ typed.style.height=
+  Math.min(typed.scrollHeight,130)+'px';
+
 });
 
-function detectSpeechLanguage(t){
- if(/[\u0900-\u097F]/.test(t))return'hi-IN';
- if(/[\u0980-\u09FF]/.test(t))return'bn-IN';
- if(/[\u0B80-\u0BFF]/.test(t))return'ta-IN';
- return'en-US';
+/* =====================================
+   SPEECH RECOGNITION
+===================================== */
+
+const SR=
+ window.SpeechRecognition||
+ window.webkitSpeechRecognition;
+
+if(SR){
+
+ recognition=new SR();
+
+ recognition.lang=navigator.language||'en-US';
+
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+
+  isListening=true;
+
+  $('listen').classList.add('listening');
+
+ };
+
+ recognition.onend=()=>{
+
+  isListening=false;
+
+  $('listen').classList.remove('listening');
+
+ };
+
+ recognition.onresult=event=>{
+
+  const transcript=
+   event.results[event.results.length-1][0].transcript;
+
+  typed.value=transcript;
+
+  answer(transcript);
+
+ };
+
+ recognition.onerror=event=>{
+
+  console.error('Microphone error:',event.error);
+
+  if(event.error!=='no-speech'){
+
+   console.warn('Voice recognition error:',event.error);
+
+  }
+
+ };
+
+}else{
+
+ $('listen').disabled=true;
+
+ $('listen').title='Speech recognition is not supported in this browser';
+
 }
 
-function speak(text){
- if(!('speechSynthesis'in window))return;
+/* MICROPHONE BUTTON */
 
- speechSynthesis.cancel();
+$('listen').onclick=()=>{
 
- const u=new SpeechSynthesisUtte
+ if(!recognition)return;
+
+ try{
+
+  if(isListening){
+
+   recognition.stop();
+
+  }else{
+
+   recognition.start();
+
+  }
+
+ }catch(error){
+
+  console.error('Microphone error:',error);
+
+ }
+
+};
+
+/* =====================================
+   STOP BUTTON
+===================================== */
+
+function stopEverything(){
+
+ if(recognition){
+
+  try{
+   recognition.stop();
+  }catch(error){}
+
+ }
+
+ if(requestController){
+
+  requestController.abort();
+  requestController=null;
+
+ }
+
+ if('speechSynthesis' in window){
+
+  speechSynthesis.cancel();
+
+ }
+
+}
+
+$('stop').onclick=stopEverything;
+
+/* =====================================
+   INITIAL UI
+===================================== */
+
+if(!auth.currentUser){
+
+ loadLocalChats();
+
+}
+
+/* =====================================
+   END OF AETHRON AI
+===================================== */
+
+</script>
+</body>
+</html>
