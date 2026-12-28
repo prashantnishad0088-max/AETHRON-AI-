@@ -1082,8 +1082,8 @@ auth.onAuthStateChanged(async user => {
     console.error('Account loading error:', e);
 
     alert(
-      'Could not load cloud chats. Check your internet connection.'
-    );
+  'Cloud Chat Error: ' + (e.code || e.message || 'Unknown error')
+);
 
   } finally {
     if (token === currentLoadToken) {
