@@ -603,7 +603,14 @@ const ACCOUNT_KEY = 'aethron_user_chats_';
 const LEGACY_KEY = 'aethron_chat_history_v1';
 
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_EXISTING_FIREBASE_API_KEY",
+  apiKey:const firebaseConfig = {
+  apiKey: "AIzaSyBnUZg5LYQ79CylAmlF2GFm-ouQmkXubao",
+  authDomain: "aethrone-ai.firebaseapp.com",
+  projectId: "aethrone-ai",
+  storageBucket: "aethrone-ai.firebasestorage.app",
+  messagingSenderId: "829193835530",
+  appId: "1:829193835530:web:bd38267d7a803439c33bf3"
+};
   authDomain: "aethrone-ai.firebaseapp.com",
   projectId: "aethrone-ai",
   storageBucket: "aethrone-ai.firebasestorage.app",
@@ -1242,7 +1249,7 @@ function saveMessage(text, sender, chatId = activeChatId) {
 
     chats.sort((a, b) => b.updatedAt - a.updatedAt);
 
-    writeLocalChats();
+    saveChats();
     renderHistory();
 
     if (auth.currentUser) {
@@ -1253,24 +1260,25 @@ function saveMessage(text, sender, chatId = activeChatId) {
 function addMessage(text, sender) {
     const message = document.createElement("div");
 
-    message.className =
-        sender === "user" ? "user-message" : "ai-message";
-
-    const content = document.createElement("div");
-    content.className = "message-content";
+    message.className = "bubble " +
+        (sender === "user" ? "user" : "ai");
 
     if (sender === "ai" && typeof marked !== "undefined") {
         const rawHTML = marked.parse(String(text));
 
-        if (typeof DOMPurify !== "undefined") {
-            content.innerHTML = DOMPurify.sanitize(rawHTML);
-        } else {
-            content.textContent = String(text);
-        }
+        message.innerHTML =
+            typeof DOMPurify !== "undefined"
+                ? DOMPurify.sanitize(rawHTML)
+                : String(text);
     } else {
-        content.textContent = String(text);
+        message.textContent = String(text);
     }
 
+    messages.appendChild(message);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    return message;
+}
     message.appendChild(content);
     messages.appendChild(message);
 
@@ -1356,8 +1364,7 @@ async function deleteChat(chatId) {
 
     try {
         if (auth.currentUser) {
-            await userChatRef(chatId).delete();
-        }
+            await userChatRef(auth.currentUser.uid, chatId).delete();
 
         chats = chats.filter(item => item.id !== chatId);
 
@@ -1365,7 +1372,7 @@ async function deleteChat(chatId) {
             activeChatId = chats.length ? chats[0].id : null;
         }
 
-        writeLocalChats();
+        saveChats();
 
         if (!activeChatId) {
             createChat();
