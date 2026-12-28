@@ -809,14 +809,16 @@ async function googleLogin() {
 
     await auth.signInWithRedirect(provider);
 
-  } catch (e) {
+    } catch (e) {
     console.error('Google login error:', e);
 
-    alert('Google login failed. Please try again.');
+    alert(
+      'Error Code: ' + (e.code || 'Unknown') +
+      '\nMessage: ' + (e.message || 'No message')
+    );
 
     loginInProgress = false;
   }
-}
 
 async function accountAction() {
   if (
