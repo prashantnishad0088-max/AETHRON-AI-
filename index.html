@@ -595,1201 +595,1024 @@ footer{
    FIREBASE + ACCOUNT SYSTEM
 ===================================== */
 
-const WORKER_URL='https://old-leaf-4c80.prashantzxavnuu.workers.dev';
+const WORKER_URL =
+'https://old-leaf-4c80.prashantzxavnuu.workers.dev';
 
-const GUEST_KEY='aethron_guest_chats_v1';
-const ACCOUNT_KEY='aethron_user_chats_';
-const LEGACY_KEY='aethron_chat_history_v1';
+const GUEST_KEY = 'aethron_guest_chats_v1';
+const ACCOUNT_KEY = 'aethron_user_chats_';
+const LEGACY_KEY = 'aethron_chat_history_v1';
 
 const firebaseConfig = {
-apiKey: "AIzaSyBnUZg5LYQ79CylAmlF2GFm-ouQmkXubao",
-authDomain: "aethrone-ai.firebaseapp.com",
-projectId: "aethrone-ai",
-storageBucket: "aethrone-ai.firebasestorage.app",
-messagingSenderId: "829193835530",
-appId: "1:829193835530:web:bd38267d7a803439c33bf3"
+  apiKey: "PASTE_YOUR_EXISTING_FIREBASE_API_KEY",
+  authDomain: "aethrone-ai.firebaseapp.com",
+  projectId: "aethrone-ai",
+  storageBucket: "aethrone-ai.firebasestorage.app",
+  messagingSenderId: "829193835530",
+  appId: "1:829193835530:web:bd38267d7a803439c33bf3"
 };
- 
+
 firebase.initializeApp(firebaseConfig);
 
-const auth=firebase.auth();
-const db=firebase.firestore();
+const auth = firebase.auth();
+const db = firebase.firestore();
 
-const provider=new firebase.auth.GoogleAuthProvider();
+const provider = new firebase.auth.GoogleAuthProvider();
+
 provider.setCustomParameters({
- prompt:'select_account'
+  prompt: 'select_account'
 });
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-const messages=$('messages');
-const chatArea=$('chatArea');
-const typed=$('typed');
-const historyList=$('historyList');
-const sidebar=$('sidebar');
+const messages = $('messages');
+const chatArea = $('chatArea');
+const typed = $('typed');
+const historyList = $('historyList');
+const sidebar = $('sidebar');
 
-let chats=[];
-let activeChatId=null;
-let requestController=null;
-let isListening=false;
-let currentUser=null;
-let cloudTimer=null;
-let authReady=false;
-let accountLoading=false;
-let currentLoadToken=0;
-let recognition=null;
+let chats = [];
+let activeChatId = null;
 
-function createId(){
- return Date.now().toString()+
- Math.random().toString(36).slice(2);
+let currentUser = null;
+let requestController = null;
+let recognition = null;
+
+let isListening = false;
+let accountLoading = true;
+let loginInProgress = false;
+
+let currentLoadToken = 0;
+let cloudTimer = null;
+
+let syncInProgress = false;
+let syncRequested = false;
+
+/* =====================================
+   BASIC HELPERS
+===================================== */
+
+function createId() {
+  return Date.now().toString() +
+    Math.random().toString(36).slice(2);
 }
 
-function getActiveChat(){
- return chats.find(c=>c.id===activeChatId);
+function getActiveChat() {
+  return chats.find(c => c.id === activeChatId);
 }
 
-function closeSidebar(){
- sidebar.classList.remove('open');
+function closeSidebar() {
+  sidebar.classList.remove('open');
+}
+
+function getStorageKey() {
+  return currentUser && !currentUser.isAnonymous
+    ? ACCOUNT_KEY + currentUser.uid
+    : GUEST_KEY;
 }
 
 /* =====================================
-   STORAGE HELPERS
+   STORAGE
 ===================================== */
 
-function getStorageKey(){
- if(currentUser&&!currentUser.isAnonymous){
-  return ACCOUNT_KEY+currentUser.uid;
- }
+function readChats(key) {
+  try {
+    const value = JSON.parse(
+      localStorage.getItem(key) || '[]'
+    );
 
- return GUEST_KEY;
+    return Array.isArray(value) ? value : [];
+
+  } catch (e) {
+    console.error('Storage read error:', e);
+    return [];
+  }
 }
 
-function readChats(key){
- try{
-  const value=JSON.parse(localStorage.getItem(key)||'[]');
-  return Array.isArray(value)?value:[];
- }catch(e){
-  console.error('Storage read error:',e);
-  return [];
- }
+function writeChats(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+
+  } catch (e) {
+    console.error('Storage write error:', e);
+    return false;
+  }
 }
 
-function writeChats(key,data){
- try{
-  localStorage.setItem(key,JSON.stringify(data));
-  return true;
- }catch(e){
-  console.error('Storage write error:',e);
-  alert('Device storage is full. Some chats may not be saved.');
-  return false;
- }
+function saveChats() {
+  writeChats(getStorageKey(), chats);
+
+  if (currentUser && !currentUser.isAnonymous) {
+    clearTimeout(cloudTimer);
+
+    cloudTimer = setTimeout(() => {
+      syncAllChats();
+    }, 1200);
+  }
 }
 
-function saveChats(){
- writeChats(getStorageKey(),chats);
+/* =====================================
+   CHAT TIME
+===================================== */
 
- if(currentUser&&!currentUser.isAnonymous){
-  clearTimeout(cloudTimer);
+function chatTime(chat) {
+  const value = chat?.updatedAt;
 
-  cloudTimer=setTimeout(()=>{
-   syncAllChats();
-  },900);
- }
+  if (value?.toMillis) return value.toMillis();
+
+  if (typeof value === 'number') return value;
+
+  return 0;
+}
+
+function normalizeChat(chat) {
+  return {
+    id: String(chat.id || createId()),
+
+    title: String(
+      chat.title || 'New Chat'
+    ).slice(0, 60),
+
+    messages: Array.isArray(chat.messages)
+      ? chat.messages.slice(-100).map(m => ({
+          text: String(m.text || '').slice(0, 12000),
+          sender: m.sender === 'user' ? 'user' : 'ai'
+        }))
+      : [],
+
+    updatedAt: chatTime(chat) || Date.now()
+  };
 }
 
 /* =====================================
    FIRESTORE REFERENCE
 ===================================== */
 
-function userChatRef(chatId){
- if(!currentUser||currentUser.isAnonymous){
-  throw new Error('No Google account is signed in.');
- }
-
- return db.collection('users')
-  .doc(currentUser.uid)
-  .collection('chats')
-  .doc(chatId);
+function userChatRef(uid, chatId) {
+  return db.collection('users')
+    .doc(uid)
+    .collection('chats')
+    .doc(chatId);
 }
 
 /* =====================================
    ACCOUNT UI
 ===================================== */
 
-function updateAccount(user){
- currentUser=user||null;
+function updateAccount(user) {
+  currentUser = user || null;
 
- if(user&&!user.isAnonymous){
+  if (user && !user.isAnonymous) {
 
-  $('accountName').textContent=
-   user.displayName||'Google User';
+    $('accountName').textContent =
+      user.displayName || 'Google User';
 
-  $('accountEmail').textContent=
-   user.email||'Signed in';
+    $('accountEmail').textContent =
+      user.email || 'Signed in';
 
-  $('accountButton').textContent='Switch';
+    $('accountButton').textContent = 'Switch';
 
-  if(user.photoURL){
-   const img=document.createElement('img');
-   img.src=user.photoURL;
-   img.alt='Profile';
+    if (user.photoURL) {
+      const img = document.createElement('img');
 
-   $('avatar').replaceChildren(img);
-  }else{
-   $('avatar').textContent='A';
+      img.src = user.photoURL;
+      img.alt = 'Profile';
+
+      $('avatar').replaceChildren(img);
+
+    } else {
+      $('avatar').textContent = 'A';
+    }
+
+  } else {
+
+    $('accountName').textContent = 'Guest Mode';
+    $('accountEmail').textContent = 'Chats on this device';
+    $('accountButton').textContent = 'Sign in';
+    $('avatar').textContent = 'A';
+
   }
-
- }else{
-
-  $('accountName').textContent='Guest Mode';
-  $('accountEmail').textContent='Chats on this device';
-  $('accountButton').textContent='Sign in';
-  $('avatar').textContent='A';
-
- }
 }
 
 /* =====================================
    GOOGLE LOGIN
 ===================================== */
 
-let loginInProgress=false;
+async function googleLogin() {
+  if (loginInProgress) return;
 
-async function googleLogin(){
+  loginInProgress = true;
 
- if(loginInProgress)return;
+  try {
+    if (auth.currentUser) {
+      await auth.signOut();
+    }
 
- loginInProgress=true;
+    await auth.signInWithRedirect(provider);
 
- try{
+  } catch (e) {
+    console.error('Google login error:', e);
 
-  if(auth.currentUser&&!auth.currentUser.isAnonymous){
-   await auth.signOut();
+    alert('Google login failed. Please try again.');
+
+    loginInProgress = false;
+  }
+}
+
+async function accountAction() {
+  if (
+    currentUser &&
+    !currentUser.isAnonymous
+  ) {
+    if (!confirm(
+      'Switch Google account? Your chats will remain in their accounts.'
+    )) {
+      return;
+    }
   }
 
-  await auth.signInWithRedirect(provider);
-
- }catch(e){
-
-  console.error('Google login error:',e);
-
-  alert('Google login failed. Please try again.');
-
-  loginInProgress=false;
- }
+  await googleLogin();
 }
 
-async function accountAction(){
-
- if(currentUser&&!currentUser.isAnonymous){
-
-  const confirmSwitch=confirm(
-   'Switch Google account? Your saved chats will remain in their accounts.'
-  );
-
-  if(!confirmSwitch)return;
- }
-
- await googleLogin();
-}
-
-$('accountButton').onclick=accountAction;
+$('accountButton').onclick = accountAction;
 
 /* =====================================
-   WELCOME BUTTONS
+   WELCOME SCREEN
 ===================================== */
 
-function showWelcome(){
+function showWelcome() {
+  messages.innerHTML = `
+    <div id="welcome">
 
- messages.innerHTML=`
- <div id="welcome">
+      <div class="logo">
+        <img
+          src="aethron-main.gif"
+          alt="AETHRON AI Logo"
+        >
+      </div>
 
-  <div class="logo">
-   <img src="aethron-main.gif" alt="AETHRON AI Logo">
-  </div>
+      <h2>Welcome to AETHRON AI</h2>
 
-  <h2>Welcome to AETHRON AI</h2>
+      <p>
+        Your intelligent assistant.<br>
+        Ask questions, explore ideas and create something amazing.
+      </p>
 
-  <p>
-   Your intelligent assistant.<br>
-   Ask anything, explore ideas and create something amazing.
-  </p>
+      <div class="auth-actions">
 
-  <div class="auth-actions">
+        <button
+          class="auth-btn google-btn"
+          id="welcomeGoogle"
+        >
+          Continue with Google
+        </button>
 
-   <button class="auth-btn google-btn" id="welcomeGoogle">
-    Continue with Google
-   </button>
+        <button
+          class="auth-btn guest-btn"
+          id="welcomeGuest"
+        >
+          Continue as Guest
+        </button>
 
-   <button class="auth-btn guest-btn" id="welcomeGuest">
-    Continue as Guest
-   </button>
+      </div>
+    </div>
+  `;
 
-  </div>
+  $('welcomeGoogle').onclick = googleLogin;
 
- </div>`;
+  $('welcomeGuest').onclick = () => {
+    if (!getActiveChat()) {
+      createChat();
+    } else {
+      renderChat();
+    }
 
- $('welcomeGoogle').onclick=googleLogin;
-
- $('welcomeGuest').onclick=()=>{
-  if(currentUser&&!currentUser.isAnonymous){
-   alert('You are already signed in. Switch account to use another account.');
-   return;
-  }
-
-  if(!getActiveChat()){
-   createChat();
-  }else{
-   renderChat();
-  }
-
-  typed.focus();
- };
+    typed.focus();
+  };
 }
 
 /* =====================================
    LOAD LOCAL CHATS
 ===================================== */
 
-function loadLocalChats(){
+function loadLocalChats() {
+  chats = readChats(GUEST_KEY);
 
- const guestChats=readChats(GUEST_KEY);
+  const legacy = readChats(LEGACY_KEY);
 
- /* One-time migration from old storage */
+  if (!chats.length && legacy.length) {
+    chats = legacy;
+    writeChats(GUEST_KEY, chats);
+  }
 
- const legacyChats=readChats(LEGACY_KEY);
+  localStorage.removeItem(LEGACY_KEY);
 
- if(guestChats.length===0&&legacyChats.length>0){
+  activeChatId = chats[0]?.id || null;
 
-  chats=legacyChats;
+  renderChat();
+  renderHistory();
+}
 
-  writeChats(GUEST_KEY,chats);
+/* =====================================
+   CLOUD LOAD
+===================================== */
 
- }else{
+async function loadCloudChats() {
+  if (!currentUser || currentUser.isAnonymous) return;
 
-  chats=guestChats;
+  const uid = currentUser.uid;
+  const token = currentLoadToken;
 
- }
+  const snap = await db.collection('users')
+    .doc(uid)
+    .collection('chats')
+    .orderBy('updatedAt', 'desc')
+    .limit(100)
+    .get();
 
- localStorage.removeItem(LEGACY_KEY);
+  if (
+    !currentUser ||
+    currentUser.uid !== uid ||
+    token !== currentLoadToken
+  ) {
+    return;
+  }
 
- if(chats.length){
-  activeChatId=chats[0].id;
- }else{
-  activeChatId=null;
- }
+  const map = new Map();
 
- renderChat();
- renderHistory();
+  readChats(ACCOUNT_KEY + uid).forEach(item => {
+    const chat = normalizeChat(item);
+    map.set(chat.id, chat);
+  });
+
+  snap.docs.forEach(doc => {
+    const cloud = normalizeChat({
+      id: doc.id,
+      ...doc.data()
+    });
+
+    const local = map.get(cloud.id);
+
+    if (
+      !local ||
+      chatTime(cloud) > chatTime(local)
+    ) {
+      map.set(cloud.id, cloud);
+    }
+  });
+
+  chats = Array.from(map.values())
+    .sort((a, b) => chatTime(b) - chatTime(a))
+    .slice(0, 100);
+
+  writeChats(ACCOUNT_KEY + uid, chats);
+
+  if (!getActiveChat()) {
+    activeChatId = chats[0]?.id || null;
+  }
+
+  renderChat();
+  renderHistory();
+}
+
+/* =====================================
+   CLOUD SYNC
+===================================== */
+
+async function syncAllChats() {
+  if (!currentUser || currentUser.isAnonymous) return;
+
+  if (syncInProgress) {
+    syncRequested = true;
+    return;
+  }
+
+  syncInProgress = true;
+
+  const uid = currentUser.uid;
+
+  try {
+    do {
+      syncRequested = false;
+
+      const snapshot = chats.slice(0, 100);
+
+      for (const chat of snapshot) {
+        if (
+          !currentUser ||
+          currentUser.uid !== uid
+        ) {
+          return;
+        }
+
+        await userChatRef(uid, chat.id).set({
+          title: String(
+            chat.title || 'New Chat'
+          ).slice(0, 60),
+
+          messages: (chat.messages || [])
+            .slice(-100)
+            .map(m => ({
+              text: String(m.text || '').slice(0, 12000),
+              sender: m.sender === 'user' ? 'user' : 'ai'
+            })),
+
+          updatedAt: firebase.firestore.Timestamp.fromMillis(
+            chatTime(chat) || Date.now()
+          )
+        });
+      }
+
+    } while (syncRequested);
+
+  } catch (e) {
+    console.error('Cloud sync error:', e);
+
+  } finally {
+    syncInProgress = false;
+
+    if (syncRequested) {
+      syncRequested = false;
+      setTimeout(syncAllChats, 500);
+    }
+  }
+}
+
+/* =====================================
+   GUEST CHAT MIGRATION
+===================================== */
+
+async function migrateGuestChats() {
+  if (!currentUser || currentUser.isAnonymous) return;
+
+  const uid = currentUser.uid;
+
+  const guestChats = readChats(GUEST_KEY);
+
+  for (const item of guestChats) {
+    if (
+      !currentUser ||
+      currentUser.uid !== uid
+    ) {
+      return;
+    }
+
+    const chat = normalizeChat(item);
+    const ref = userChatRef(uid, chat.id);
+
+    try {
+      const existing = await ref.get();
+
+      if (!existing.exists) {
+        await ref.set({
+          title: chat.title,
+          messages: chat.messages,
+
+          updatedAt: firebase.firestore.Timestamp.fromMillis(
+            chatTime(chat) || Date.now()
+          )
+        });
+      }
+
+    } catch (e) {
+      console.error('Guest migration error:', e);
+
+      alert(
+        'Some guest chats could not be transferred. They remain saved on this device.'
+      );
+
+      return;
+    }
+  }
+
+  await loadCloudChats();
 }
 
 /* =====================================
    AUTH REDIRECT RESULT
 ===================================== */
 
-auth.getRedirectResult()
- .then(result=>{
-
-  if(result&&result.user){
-   console.log('Google sign-in successful.');
-  }
-
- })
- .catch(e=>{
-
-  console.error('Google redirect error:',e);
+auth.getRedirectResult().catch(e => {
+  console.error('Google redirect error:', e);
 
   alert('Google sign-in failed. Please try again.');
 
- });
+  loginInProgress = false;
+});
 
 /* =====================================
-   AUTH STATE LISTENER
+   AUTH STATE
 ===================================== */
 
-auth.onAuthStateChanged(async user=>{
+auth.onAuthStateChanged(async user => {
+  const token = ++currentLoadToken;
 
- const loadToken=++currentLoadToken;
+  accountLoading = true;
 
- accountLoading=true;
- authReady=true;
+  clearTimeout(cloudTimer);
 
- clearTimeout(cloudTimer);
+  stopEverything();
 
- if(requestController){
-  requestController.abort();
-  requestController=null;
- }
+  updateAccount(user);
 
- if('speechSynthesis'in window){
-  speechSynthesis.cancel();
- }
+  try {
+    if (user && !user.isAnonymous) {
+      chats = readChats(ACCOUNT_KEY + user.uid);
 
- updateAccount(user);
+      activeChatId = chats[0]?.id || null;
 
- if(user&&!user.isAnonymous){
+      renderChat();
+      renderHistory();
 
-  try{
+      await loadCloudChats();
 
-   chats=readChats(ACCOUNT_KEY+user.uid);
+      if (token !== currentLoadToken) return;
 
-   activeChatId=chats[0]?.id||null;
+      await migrateGuestChats();
 
-   renderChat();
-   renderHistory();
+      if (token !== currentLoadToken) return;
 
-   await loadCloudChats();
+      await syncAllChats();
 
-   if(loadToken!==currentLoadToken)return;
+    } else {
+      loadLocalChats();
+    }
 
-   await migrateGuestChats();
+  } catch (e) {
+    console.error('Account loading error:', e);
 
-   if(loadToken!==currentLoadToken)return;
+    alert(
+      'Could not load cloud chats. Check your internet connection.'
+    );
 
-   await syncAllChats();
-
-  }catch(e){
-
-   console.error('Account loading error:',e);
-
-   alert('Could not load all cloud chats. Check your internet connection.');
-
+  } finally {
+    if (token === currentLoadToken) {
+      accountLoading = false;
+      loginInProgress = false;
+    }
   }
-
- }else{
-
-  chats=readChats(GUEST_KEY);
-
-  if(chats.length){
-   activeChatId=chats[0].id;
-  }else{
-   activeChatId=null;
-  }
-
-  renderChat();
-  renderHistory();
-
- }
-
- if(loadToken===currentLoadToken){
-  accountLoading=false;
- }
-
 });
 
 /* =====================================
    SIDEBAR CONTROLS
 ===================================== */
 
-$('menuButton').onclick=()=>{
- sidebar.classList.toggle('open');
+$('menuButton').onclick = () => {
+  sidebar.classList.toggle('open');
 };
 
-$('closeSidebar').onclick=closeSidebar;
+$('closeSidebar').onclick = closeSidebar;
 
-$('newChat').onclick=()=>{
+$('newChat').onclick = () => {
+  stopEverything();
 
- stopEverything();
+  typed.value = '';
 
- typed.value='';
- createChat();
+  createChat();
 
- closeSidebar();
-
+  closeSidebar();
 };
 
 /* =====================================
    END OF PART 2/4
 ===================================== */
 </script>
- <script>
-/* =====================================
+
+<script>
+/* ==============================
    AETHRON AI — PART 3/4
-   CHAT HISTORY + CLOUD SYNC
-===================================== */
+   CHAT + HISTORY MANAGEMENT
+================================ */
 
-/* CHAT DATA HELPERS */
+function createChat() {
+    const chat = {
+        id: createId(),
+        title: "New Chat",
+        messages: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+    };
 
-function chatTime(chat){
- const value=chat?.updatedAt;
+    chats.unshift(chat);
+    activeChatId = chat.id;
 
- if(value?.toMillis){
-  return value.toMillis();
- }
+    writeLocalChats();
+    renderChat();
+    renderHistory();
+    closeSidebar();
 
- if(typeof value==='number'){
-  return value;
- }
-
- return 0;
+    return chat.id;
 }
 
-function normalizeChat(chat){
+function saveMessage(text, sender, chatId = activeChatId) {
+    if (!chatId || !text) return;
 
- return {
-  id:String(chat.id||createId()),
-  title:String(chat.title||'New Chat').slice(0,60),
-  messages:Array.isArray(chat.messages)
-   ?chat.messages.slice(-100).map(m=>({
-     text:String(m.text||'').slice(0,12000),
-     sender:m.sender==='user'?'user':'ai'
-    }))
-   :[],
-  updatedAt:chatTime(chat)||Date.now()
- };
-}
+    let chat = chats.find(item => item.id === chatId);
 
-/* CREATE CHAT */
+    if (!chat) {
+        chat = {
+            id: chatId,
+            title: "New Chat",
+            messages: [],
+            createdAt: Date.now(),
+            updatedAt: Date.now()
+        };
 
-function createChat(){
-
- const chat={
-  id:createId(),
-  title:'New Chat',
-  messages:[],
-  updatedAt:Date.now()
- };
-
- chats.unshift(chat);
- activeChatId=chat.id;
-
- saveChats();
- renderChat();
- renderHistory();
-}
-
-/* SAVE MESSAGE */
-
-function saveMessage(text,sender){
-
- const chat=getActiveChat();
-
- if(!chat)return;
-
- chat.messages.push({
-  text:String(text),
-  sender:sender==='user'?'user':'ai'
- });
-
- chat.updatedAt=Date.now();
-
- if(chat.messages.length===1&&sender==='user'){
-
-  chat.title=text.slice(0,38)+
-   (text.length>38?'...':'');
-
- }
-
- saveChats();
- renderHistory();
-}
-
-/* ADD MESSAGE TO SCREEN */
-
-function addMessage(text,sender){
-
- const bubble=document.createElement('div');
-
- bubble.className=
-  'bubble '+(sender==='user'?'user':'ai');
-
- bubble.innerHTML=DOMPurify.sanitize(
-  marked.parse(String(text))
- );
-
- messages.appendChild(bubble);
-
- chatArea.scrollTop=chatArea.scrollHeight;
-}
-
-/* RENDER CHAT */
-
-function renderChat(){
-
- messages.innerHTML='';
-
- const chat=getActiveChat();
-
- if(!chat||!chat.messages?.length){
-
-  showWelcome();
-  return;
-
- }
-
- chat.messages.forEach(m=>{
-  addMessage(m.text,m.sender);
- });
-
-}
-
-/* RENDER HISTORY */
-
-function renderHistory(){
-
- historyList.innerHTML='';
-
- chats.forEach(chat=>{
-
-  const row=document.createElement('div');
-
-  row.className='history-item'+
-   (chat.id===activeChatId?' active':'');
-
-  const open=document.createElement('button');
-
-  open.className='history-open';
-  open.textContent=chat.title||'New Chat';
-
-  open.onclick=()=>{
-
-   stopEverything();
-
-   activeChatId=chat.id;
-
-   renderChat();
-   renderHistory();
-
-   closeSidebar();
-
-  };
-
-  const menu=document.createElement('button');
-
-  menu.className='history-menu';
-  menu.textContent='⋯';
-
-  menu.onclick=async()=>{
-
-   const choice=prompt('R = Rename, D = Delete');
-
-   if(choice?.toLowerCase()==='r'){
-
-    const name=prompt(
-     'New chat name:',
-     chat.title
-    );
-
-    if(name?.trim()){
-
-     chat.title=name.trim().slice(0,60);
-
-     chat.updatedAt=Date.now();
-
-     saveChats();
-     renderHistory();
-
+        chats.unshift(chat);
     }
 
-   }else if(
-    choice?.toLowerCase()==='d'&&
-    confirm('Delete this chat permanently?')
-   ){
-
-    await deleteChat(chat.id);
-
-   }
-
-  };
-
-  row.append(open,menu);
-
-  historyList.appendChild(row);
-
- });
-
-}
-
-/* DELETE CHAT */
-
-async function deleteChat(chatId){
-
- const chat=chats.find(c=>c.id===chatId);
-
- if(!chat)return;
-
- if(requestController){
-  requestController.abort();
-  requestController=null;
- }
-
- if(currentUser&&!currentUser.isAnonymous){
-
-  const uid=currentUser.uid;
-
-  try{
-
-   await db.collection('users')
-    .doc(uid)
-    .collection('chats')
-    .doc(chatId)
-    .delete();
-
-  }catch(e){
-
-   console.error('Cloud delete failed:',e);
-
-   alert(
-    'Could not delete this chat from cloud. Please try again.'
-   );
-
-   return;
-
-  }
-
-  if(!currentUser||currentUser.uid!==uid)return;
-
- }
-
- chats=chats.filter(c=>c.id!==chatId);
-
- if(activeChatId===chatId){
-  activeChatId=chats[0]?.id||null;
- }
-
- writeChats(getStorageKey(),chats);
-
- renderChat();
- renderHistory();
-
-}
-
-/* LOAD CLOUD CHATS */
-
-async function loadCloudChats(){
-
- if(!currentUser||currentUser.isAnonymous)return;
-
- const uid=currentUser.uid;
- const token=currentLoadToken;
-
- try{
-
-  const snap=await db.collection('users')
-   .doc(uid)
-   .collection('chats')
-   .orderBy('updatedAt','desc')
-   .limit(100)
-   .get();
-
-  if(
-   !currentUser||
-   currentUser.uid!==uid||
-   token!==currentLoadToken
-  )return;
-
-  const cloudChats=snap.docs.map(doc=>{
-
-   return normalizeChat({
-    id:doc.id,
-    ...doc.data()
-   });
-
-  });
-
-  const localChats=readChats(ACCOUNT_KEY+uid);
-
-  const map=new Map();
-
-  localChats.forEach(chat=>{
-   map.set(chat.id,normalizeChat(chat));
-  });
-
-  cloudChats.forEach(chat=>{
-
-   const old=map.get(chat.id);
-
-   if(!old||chatTime(chat)>chatTime(old)){
-    map.set(chat.id,chat);
-   }
-
-  });
-
-  chats=Array.from(map.values())
-   .sort((a,b)=>chatTime(b)-chatTime(a))
-   .slice(0,100);
-
-  writeChats(ACCOUNT_KEY+uid,chats);
-
-  if(!getActiveChat()){
-   activeChatId=chats[0]?.id||null;
-  }
-
-  renderChat();
-  renderHistory();
-
- }catch(e){
-
-  console.error('Cloud loading error:',e);
-
-  throw e;
-
- }
-
-}
-
-/* SYNC CHATS TO CLOUD */
-
-async function syncAllChats(){
-
- if(!currentUser||currentUser.isAnonymous)return;
-
- const uid=currentUser.uid;
-
- const snapshot=chats.slice(0,100);
-
- for(const chat of snapshot){
-
-  if(
-   !currentUser||
-   currentUser.uid!==uid
-  )return;
-
-  try{
-
-   await db.collection('users')
-    .doc(uid)
-    .collection('chats')
-    .doc(chat.id)
-    .set({
-
-     title:String(chat.title||'New Chat').slice(0,60),
-
-     messages:(chat.messages||[])
-      .slice(-100)
-      .map(m=>({
-       text:String(m.text||'').slice(0,12000),
-       sender:m.sender==='user'?'user':'ai'
-      })),
-
-     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-
+    chat.messages.push({
+        id: createId(),
+        text: String(text),
+        sender,
+        time: Date.now()
     });
 
-  }catch(e){
+    chat.updatedAt = Date.now();
 
-   console.error('Cloud sync error:',e);
+    if (
+        sender === "user" &&
+        chat.title === "New Chat"
+    ) {
+        chat.title = String(text)
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 35) || "New Chat";
+    }
 
-  }
+    chats.sort((a, b) => b.updatedAt - a.updatedAt);
 
- }
+    writeLocalChats();
+    renderHistory();
 
+    if (auth.currentUser) {
+        syncAllChats();
+    }
 }
 
-/* GUEST CHAT MIGRATION */
+function addMessage(text, sender) {
+    const message = document.createElement("div");
 
-async function migrateGuestChats(){
+    message.className =
+        sender === "user" ? "user-message" : "ai-message";
 
- if(!currentUser||currentUser.isAnonymous)return;
+    const content = document.createElement("div");
+    content.className = "message-content";
 
- const uid=currentUser.uid;
+    if (sender === "ai" && typeof marked !== "undefined") {
+        const rawHTML = marked.parse(String(text));
 
- const guestChats=readChats(GUEST_KEY);
+        if (typeof DOMPurify !== "undefined") {
+            content.innerHTML = DOMPurify.sanitize(rawHTML);
+        } else {
+            content.textContent = String(text);
+        }
+    } else {
+        content.textContent = String(text);
+    }
 
- if(!guestChats.length)return;
+    message.appendChild(content);
+    messages.appendChild(message);
 
- for(const guestChat of guestChats){
+    chatArea.scrollTop = chatArea.scrollHeight;
 
-  if(
-   !currentUser||
-   currentUser.uid!==uid
-  )return;
+    return message;
+}
 
-  const chat=normalizeChat(guestChat);
+function renderChat() {
+    messages.innerHTML = "";
 
-  try{
+    const chat = chats.find(
+        item => item.id === activeChatId
+    );
 
-   const ref=db.collection('users')
-    .doc(uid)
-    .collection('chats')
-    .doc(chat.id);
+    if (!chat || !chat.messages.length) {
+        showWelcome();
+        return;
+    }
 
-   const existing=await ref.get();
-
-   if(
-    !currentUser||
-    currentUser.uid!==uid
-   )return;
-
-   if(!existing.exists){
-
-    await ref.set({
-
-     title:chat.title,
-
-     messages:chat.messages,
-
-     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-
+    chat.messages.forEach(item => {
+        addMessage(item.text, item.sender);
     });
 
-   }
-
-  }catch(e){
-
-   console.error('Guest migration error:',e);
-
-   alert(
-    'Some guest chats could not be transferred. They are still saved on this device.'
-   );
-
-   return;
-
-  }
-
- }
-
-console.log('Guest chat migration completed.');
-
-await loadCloudChats(); 
+    chatArea.scrollTop = chatArea.scrollHeight;
 }
-/* =====================================
-   END OF PART 3/4
-===================================== */
+
+function renderHistory() {
+    historyList.innerHTML = "";
+
+    if (!chats.length) {
+        const empty = document.createElement("div");
+        empty.textContent = "No chats yet";
+        empty.className = "empty-history";
+        historyList.appendChild(empty);
+        return;
+    }
+
+    chats.forEach(chat => {
+        const row = document.createElement("div");
+        row.className = "history-item";
+
+        if (chat.id === activeChatId) {
+            row.classList.add("active");
+        }
+
+        const title = document.createElement("span");
+        title.className = "history-title";
+        title.textContent = chat.title || "New Chat";
+
+        title.addEventListener("click", () => {
+            activeChatId = chat.id;
+            renderChat();
+            renderHistory();
+            closeSidebar();
+        });
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "delete-chat";
+        deleteButton.textContent = "×";
+        deleteButton.title = "Delete chat";
+
+        deleteButton.addEventListener("click", event => {
+            event.stopPropagation();
+            deleteChat(chat.id);
+        });
+
+        row.appendChild(title);
+        row.appendChild(deleteButton);
+        historyList.appendChild(row);
+    });
+}
+
+async function deleteChat(chatId) {
+    const chat = chats.find(item => item.id === chatId);
+    if (!chat) return;
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this chat?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        if (auth.currentUser) {
+            await userChatRef(chatId).delete();
+        }
+
+        chats = chats.filter(item => item.id !== chatId);
+
+        if (activeChatId === chatId) {
+            activeChatId = chats.length ? chats[0].id : null;
+        }
+
+        writeLocalChats();
+
+        if (!activeChatId) {
+            createChat();
+        } else {
+            renderChat();
+            renderHistory();
+        }
+
+    } catch (error) {
+        alert("Chat delete nahi ho payi. Internet check karke dobara try karo.");
+    }
+}
+
+/* END OF PART 3/4 */
 </script>
- <script>
- /* =====================================
+
+<script>
+/* ==============================
    AETHRON AI — PART 4/4
-   AI WORKER + VOICE + FINAL CONTROLS
-===================================== */
+   AI + VOICE + CONTROLS
+================================ */
 
-/* LANGUAGE DETECTION */
+let currentController = null;
+let recognition = null;
+let isListening = false;
+let isSpeaking = false;
 
-function detectSpeechLanguage(text){
+function stopEverything() {
+    if (currentController) {
+        currentController.abort();
+        currentController = null;
+    }
 
- if(/[\u0900-\u097F]/.test(text))return 'hi-IN';
- if(/[\u0980-\u09FF]/.test(text))return 'bn-IN';
- if(/[\u0B80-\u0BFF]/.test(text))return 'ta-IN';
+    if (recognition) {
+        try {
+            recognition.stop();
+        } catch (e) {}
+    }
 
- return 'en-US';
+    if ("speechSynthesis" in window) {
+        speechSynthesis.cancel();
+    }
+
+    isListening = false;
+    isSpeaking = false;
+
+    if (listen) listen.textContent = "🎙️";
+    if (stop) stop.disabled = true;
 }
 
-/* TEXT TO SPEECH */
+function speak(text) {
+    if (!("speechSynthesis" in window)) return;
 
-function speak(text){
+    speechSynthesis.cancel();
 
- if(!('speechSynthesis' in window))return;
+    const utterance = new SpeechSynthesisUtterance(
+        String(text).replace(/[#*_`>-]/g, " ")
+    );
 
- speechSynthesis.cancel();
+    utterance.lang = /[\u0900-\u097F]/.test(text)
+        ? "hi-IN"
+        : "en-IN";
 
- const cleanText=String(text)
-  .replace(/```[\s\S]*?```/g,'')
-  .replace(/[*#`_]/g,'');
+    utterance.rate = 1;
+    utterance.pitch = 1;
 
- const utterance=new SpeechSynthesisUtterance(cleanText);
+    utterance.onstart = () => {
+        isSpeaking = true;
+    };
 
- utterance.lang=detectSpeechLanguage(cleanText);
- utterance.rate=1;
- utterance.pitch=1;
+    utterance.onend = () => {
+        isSpeaking = false;
+    };
 
- speechSynthesis.speak(utterance);
+    speechSynthesis.speak(utterance);
 }
 
-/* =====================================
-   AI ANSWER FUNCTION
-===================================== */
+async function answer(question) {
+    question = String(question || "").trim();
 
-async function answer(raw){
+    if (!question || accountLoading) return;
+    if (currentController) return;
 
- const message=String(raw||'').trim();
+    if (!activeChatId) {
+        createChat();
+    }
 
- if(!message)return;
+    const requestChatId = activeChatId;
 
- if(accountLoading){
-  alert('Please wait. Your chats are loading.');
-  return;
- }
+    saveMessage(question, "user", requestChatId);
 
- if(!getActiveChat()){
-  createChat();
- }
+    if (activeChatId === requestChatId) {
+        renderChat();
+    }
 
- if(requestController){
+    typed.value = "";
+    send.disabled = true;
+    stop.disabled = false;
 
-  requestController.abort();
-  requestController=null;
+    const loading = document.createElement("div");
+    loading.className = "ai-message";
+    loading.textContent = "AETHRON is thinking...";
+    messages.appendChild(loading);
 
- }
+    currentController = new AbortController();
 
- const chat=getActiveChat();
+    try {
+        const chat = chats.find(
+            item => item.id === requestChatId
+        );
 
- if(!chat)return;
+        const history = (chat?.messages || [])
+            .slice(-12)
+            .map(item => ({
+                role: item.sender === "user"
+                    ? "user"
+                    : "assistant",
+                content: item.text
+            }));
 
- const chatId=chat.id;
+        const response = await fetch(WORKER_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: question,
+                history
+            }),
+            signal: currentController.signal
+        });
 
- const welcome=$('welcome');
+        if (!response.ok) {
+            throw new Error("Request failed");
+        }
 
- if(welcome)welcome.remove();
+        const data = await response.json();
 
- addMessage(message,'user');
+        const reply = String(
+            data.reply || "Sorry, I could not answer that."
+        );
 
- saveMessage(message,'user');
+        saveMessage(reply, "ai", requestChatId);
 
- typed.value='';
- typed.style.height='43px';
+        if (activeChatId === requestChatId) {
+            renderChat();
+        }
 
- const loading=document.createElement('div');
+        speak(reply);
 
- loading.className='loading';
- loading.textContent='AETHRON AI is thinking...';
+    } catch (error) {
+        if (error.name !== "AbortError") {
+            const errorText =
+                "Sorry, abhi response nahi mil paya. Internet check karke dobara try karo.";
 
- messages.appendChild(loading);
+            saveMessage(errorText, "ai", requestChatId);
 
- chatArea.scrollTop=chatArea.scrollHeight;
-
- const history=chat.messages
-  .slice(0,-1)
-  .slice(-12)
-  .map(m=>({
-
-   role:m.sender==='user'?'user':'assistant',
-   content:m.text
-
-  }));
-
- const controller=new AbortController();
-
- requestController=controller;
-
- try{
-
-  const response=await fetch(WORKER_URL,{
-
-   method:'POST',
-
-   headers:{
-    'Content-Type':'application/json'
-   },
-
-   body:JSON.stringify({
-
-    message:message,
-    history:history
-
-   }),
-
-   signal:controller.signal
-
-  });
-
-  const data=await response.json();
-  
-  if(!response.ok){
-
-   throw new Error(data.error||'AI request failed');
-
-  }
-
-  if(!data.reply){
-
-   throw new Error('Empty AI response');
-
-  }
-
-  loading.remove();
-
-  if(getActiveChat()?.id!==chatId)return;
-
-  addMessage(data.reply,'ai');
-
-  saveMessage(data.reply,'ai');
-
-  speak(data.reply);
-
- }catch(error){
-
-  loading.remove();
-
-  if(error.name==='AbortError')return;
-
-  console.error('AI error:',error);
-
-  if(getActiveChat()?.id!==chatId)return;
-
-  addMessage(
-   'Connection problem. Please check your internet connection and try again.',
-   'ai'
-  );
-
- }finally{
-
-  if(requestController===controller){
-   requestController=null;
-  }
-
- }
-
+            if (activeChatId === requestChatId) {
+                renderChat();
+            }
+        }
+    } finally {
+        currentController = null;
+        send.disabled = false;
+        stop.disabled = true;
+    }
 }
 
-/* =====================================
-   SEND MESSAGE CONTROLS
-===================================== */
+function detectSpeechLanguage() {
+    return "hi-IN";
+}
 
-$('send').onclick=()=>{
+function startListening() {
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
 
- answer(typed.value);
+    if (!SpeechRecognition) {
+        alert("Voice recognition is not supported in this browser. Try Chrome.");
+        return;
+    }
 
-};
+    if (isListening) {
+        recognition.stop();
+        return;
+    }
 
-typed.addEventListener('keydown',event=>{
+    recognition = new SpeechRecognition();
+    recognition.lang = detectSpeechLanguage();
+    recognition.continuous = false;
+    recognition.interimResults = false;
 
- if(
-  event.key==='Enter'&&
-  !event.shiftKey
- ){
+    recognition.onstart = () => {
+        isListening = true;
+        listen.textContent = "🔴";
+    };
 
-  event.preventDefault();
+    recognition.onresult = event => {
+        const transcript =
+            event.results[0][0].transcript;
 
-  answer(typed.value);
+        typed.value = transcript;
+        answer(transcript);
+    };
 
- }
+    recognition.onerror = () => {
+        isListening = false;
+        listen.textContent = "🎙️";
+    };
 
+    recognition.onend = () => {
+        isListening = false;
+        listen.textContent = "🎙️";
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+        isListening = false;
+        listen.textContent = "🎙️";
+    }
+}
+
+/* BUTTON EVENTS */
+
+send.addEventListener("click", () => {
+    answer(typed.value);
 });
 
-typed.addEventListener('input',()=>{
-
- typed.style.height='43px';
-
- typed.style.height=
-  Math.min(typed.scrollHeight,130)+'px';
-
+typed.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        answer(typed.value);
+    }
 });
 
-/* =====================================
-   SPEECH RECOGNITION
-===================================== */
+listen.addEventListener("click", startListening);
 
-const SR=
- window.SpeechRecognition||
- window.webkitSpeechRecognition;
+stop.addEventListener("click", stopEverything);
 
-if(SR){
+/* INITIAL SETUP */
 
- recognition=new SR();
+stop.disabled = true;
 
- recognition.lang=navigator.language||'en-US';
+window.addEventListener("beforeunload", () => {
+    stopEverything();
+});
 
- recognition.continuous=false;
- recognition.interimResults=false;
-
- recognition.onstart=()=>{
-
-  isListening=true;
-
-  $('listen').classList.add('listening');
-
- };
-
- recognition.onend=()=>{
-
-  isListening=false;
-
-  $('listen').classList.remove('listening');
-
- };
-
- recognition.onresult=event=>{
-
-  const transcript=
-   event.results[event.results.length-1][0].transcript;
-
-  typed.value=transcript;
-
-  answer(transcript);
-
- };
-
- recognition.onerror=event=>{
-
-  console.error('Microphone error:',event.error);
-
-  if(event.error!=='no-speech'){
-
-   console.warn('Voice recognition error:',event.error);
-
-  }
-
- };
-
-}else{
-
- $('listen').disabled=true;
-
- $('listen').title='Speech recognition is not supported in this browser';
-
-}
-
-/* MICROPHONE BUTTON */
-
-$('listen').onclick=()=>{
-
- if(!recognition)return;
-
- try{
-
-  if(isListening){
-
-   recognition.stop();
-
-  }else{
-
-   recognition.start();
-
-  }
-
- }catch(error){
-
-  console.error('Microphone error:',error);
-
- }
-
-};
-
-/* =====================================
-   STOP BUTTON
-===================================== */
-
-function stopEverything(){
-
- if(recognition){
-
-  try{
-   recognition.stop();
-  }catch(error){}
-
- }
-
- if(requestController){
-
-  requestController.abort();
-  requestController=null;
-
- }
-
- if('speechSynthesis' in window){
-
-  speechSynthesis.cancel();
-
- }
-
-}
-
-$('stop').onclick=stopEverything;
-
-/* =====================================
-   INITIAL UI
-===================================== */
-
-if(!auth.currentUser){
-
- loadLocalChats();
-
-}
-
-/* =====================================
-   END OF AETHRON AI
-===================================== */
-
+/* END OF PART 4/4 */
 </script>
-</body>
-</html>
