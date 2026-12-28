@@ -595,16 +595,7 @@ footer{
    FIREBASE + ACCOUNT SYSTEM
 ===================================== */
 
-const WORKER_URL =
-'https://old-leaf-4c80.prashantzxavnuu.workers.dev';
-
-const GUEST_KEY = 'aethron_guest_chats_v1';
-const ACCOUNT_KEY = 'aethron_user_chats_';
-const LEGACY_KEY = 'aethron_chat_history_v1';
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBnUZg5LYQ79CylAmlF2GFm-ouQmkXubao",
-  authDomain: "aethrone-ai.firebaseapp.com",
+,
   projectId: "aethrone-ai",
   storageBucket: "aethrone-ai.firebasestorage.app",
   messagingSenderId: "829193835530",
@@ -974,7 +965,39 @@ async function loadCloudChats() {
   renderChat();
   renderHistory();
 }
+/* =====================================
+   MIGRATE GUEST CHATS
+===================================== */
 
+async function migrateGuestChats() {
+  if (!currentUser || currentUser.isAnonymous) return;
+
+  const uid = currentUser.uid;
+  const guestChats = readChats(GUEST_KEY);
+
+  if (!guestChats.length) return;
+
+  for (const item of guestChats) {
+    if (!currentUser || currentUser.uid !== uid) return;
+
+    const chat = normalizeChat(item);
+    const ref = userChatRef(uid, chat.id);
+
+    const existing = await ref.get();
+
+    if (!existing.exists) {
+      await ref.set({
+        title: chat.title,
+        messages: chat.messages,
+        updatedAt: firebase.firestore.Timestamp.fromMillis(
+          chatTime(chat) || Date.now()
+        )
+      });
+    }
+  }
+
+  await loadCloudChats();
+}
 /* =====================================
    CLOUD SYNC
 ===================================== */
