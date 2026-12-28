@@ -988,7 +988,6 @@ async function syncAllChats() {
   }
 
   syncInProgress = true;
-
   const uid = currentUser.uid;
 
   try {
@@ -998,35 +997,27 @@ async function syncAllChats() {
       const snapshot = chats.slice(0, 100);
 
       for (const chat of snapshot) {
-        if (
-          !currentUser ||
-          currentUser.uid !== uid
-        ) {
+        if (!currentUser || currentUser.uid !== uid) {
           return;
         }
 
         await userChatRef(uid, chat.id).set({
-          title: String(
-            chat.title || 'New Chat'
-          ).slice(0, 60),
+          title: String(chat.title || "New Chat").slice(0, 60),
 
-          messages: (chat.messages || [])
-            .slice(-100)
-            .map(m => ({
-              text: String(m.text || '').slice(0, 12000),
-              sender: m.sender === 'user' ? 'user' : 'ai'
-            })),
+          messages: (chat.messages || []).slice(-100).map(m => ({
+            text: String(m.text || "").slice(0, 12000),
+            sender: m.sender === "user" ? "user" : "ai"
+          })),
 
           updatedAt: firebase.firestore.Timestamp.fromMillis(
             chatTime(chat) || Date.now()
           )
         });
       }
-
     } while (syncRequested);
 
   } catch (e) {
-    console.error('Cloud sync error:', e);
+    console.error("Cloud sync error:", e);
 
   } finally {
     syncInProgress = false;
@@ -1037,58 +1028,7 @@ async function syncAllChats() {
     }
   }
 }
-
-/* =====================================
-   GUEST CHAT MIGRATION
-===================================== */
-
-async function migrateGuestChats() {
-  if (!currentUser || currentUser.isAnonymous) return;
-
-  const uid = currentUser.uid;
-
-  const guestChats = readChats(GUEST_KEY);
-
-  for (const item of guestChats) {
-    if (
-      !currentUser ||
-      currentUser.uid !== uid
-    ) {
-      return;
-    }
-
-    const chat = normalizeChat(item);
-    const ref = userChatRef(uid, chat.id);
-
-    try {
-      const existing = await ref.get();
-
-      if (!existing.exists) {
-        await ref.set({
-          title: chat.title,
-          messages: chat.messages,
-
-          updatedAt: firebase.firestore.Timestamp.fromMillis(
-            chatTime(chat) || Date.now()
-          )
-        });
-      }
-
-    } catch (e) {
-      console.error('Guest migration error:', e);
-
-      alert(
-        'Some guest chats could not be transferred. They remain saved on this device.'
-      );
-
-      return;
-    }
-  }
-
-  await loadCloudChats();
-}
-
-/* =====================================
+ /* =====================================
    AUTH REDIRECT RESULT
 ===================================== */
 
@@ -1196,7 +1136,7 @@ function createChat() {
     chats.unshift(chat);
     activeChatId = chat.id;
 
-    writeLocalChats();
+    saveChats();
     renderChat();
     renderHistory();
     closeSidebar();
@@ -1405,9 +1345,10 @@ function stopEverything() {
     isSpeaking = false;
 
     if (listen) listen.textContent = "🎙️";
+
+    if (send) send.disabled = false;
     if (stop) stop.disabled = true;
 }
-
 function speak(text) {
     if (!("speechSynthesis" in window)) return;
 
@@ -1458,11 +1399,12 @@ async function answer(question) {
     stop.disabled = false;
 
     const loading = document.createElement("div");
-    loading.className = "ai-message";
+    loading.className = "bubble ai";
     loading.textContent = "AETHRON is thinking...";
     messages.appendChild(loading);
 
-    currentController = new AbortController();
+   const controller = new AbortController();
+currentController = controller;
 
     try {
         const chat = chats.find(
@@ -1487,7 +1429,7 @@ async function answer(question) {
                 message: question,
                 history
             }),
-            signal: currentController.signal
+            signal: controller.signal
         });
 
         if (!response.ok) {
@@ -1520,11 +1462,12 @@ async function answer(question) {
             }
         }
     } finally {
+    if (currentController === controller) {
         currentController = null;
         send.disabled = false;
         stop.disabled = true;
     }
-}
+    }
 
 function detectSpeechLanguage() {
     return "hi-IN";
