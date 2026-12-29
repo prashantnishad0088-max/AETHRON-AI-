@@ -479,7 +479,21 @@ footer{
 
  .logo{height:175px}
 }
+.logout-button{
+ width:100%;
+ padding:10px;
+ margin-top:8px;
+ border:1px solid #d6e2f5;
+ border-radius:9px;
+ background:#fff;
+ color:#d04444;
+ font-weight:600;
+ text-align:left;
+}
 
+.logout-button:active{
+ background:#fff0f0;
+}
 </style>
 </head>
 
@@ -506,19 +520,14 @@ footer{
 
  <div id="historyList"></div>
 
- <div class="account">
-
-  <div class="avatar" id="avatar">A</div>
-
-  <div class="account-info">
+ <div class="account">  <div class="avatar" id="avatar">A</div>  <div class="account-info">
    <strong id="accountName">Guest Mode</strong>
    <span id="accountEmail">Chats on this device</span>
-  </div>
+  </div><button id="accountButton">Sign in</button>
 
-  <button id="accountButton">Sign in</button>
-
- </div>
-
+</div><button id="logoutButton" class="logout-button" hidden>
+  ↪ Logout
+</button>
  <div class="sidebar-bottom">
   AETHRON AI<br>
   Beyond Artificial Intelligence.
@@ -761,38 +770,39 @@ function userChatRef(uid, chatId) {
 function updateAccount(user) {
   currentUser = user || null;
 
-  if (user && !user.isAnonymous) {
+  const logoutButton = $('logoutButton');
+  const accountButton = $('accountButton');
 
+  if (user && !user.isAnonymous) {
     $('accountName').textContent =
       user.displayName || 'Google User';
 
     $('accountEmail').textContent =
       user.email || 'Signed in';
 
-    $('accountButton').textContent = 'Switch';
+    accountButton.textContent = 'Switch';
+
+    logoutButton.hidden = false;
 
     if (user.photoURL) {
       const img = document.createElement('img');
-
       img.src = user.photoURL;
       img.alt = 'Profile';
-
       $('avatar').replaceChildren(img);
-
     } else {
       $('avatar').textContent = 'A';
     }
 
   } else {
-
     $('accountName').textContent = 'Guest Mode';
     $('accountEmail').textContent = 'Chats on this device';
-    $('accountButton').textContent = 'Sign in';
-    $('avatar').textContent = 'A';
 
+    accountButton.textContent = 'Sign in';
+
+    logoutButton.hidden = true;
+    $('avatar').textContent = 'A';
   }
 }
-
 /* =====================================
    GOOGLE LOGIN
 ===================================== */
@@ -836,20 +846,38 @@ async function accountAction() {
 }
 
 $('accountButton').onclick = accountAction;
+ /* =====================================
+   LOGOUT
+===================================== */
+
+$('logoutButton').onclick = async () => {
+  if (!confirm('Are you sure you want to logout?')) {
+    return;
+  }
+
+  try {
+    await auth.signOut();
+    closeSidebar();
+
+  } catch (error) {
+    console.error('Logout error:', error);
+    alert('Logout failed. Please try again.');
+  }
+};
 
 /* =====================================
    WELCOME SCREEN
 ===================================== */
 
 function showWelcome() {
+  const isLoggedIn =
+    currentUser && !currentUser.isAnonymous;
+
   messages.innerHTML = `
     <div id="welcome">
 
       <div class="logo">
-        <img
-          src="aethron-main.gif"
-          alt="AETHRON AI Logo"
-        >
+        <img src="aethron-main.gif" alt="AETHRON AI Logo">
       </div>
 
       <h2>Welcome to AETHRON AI</h2>
@@ -859,40 +887,35 @@ function showWelcome() {
         Ask questions, explore ideas and create something amazing.
       </p>
 
-      <div class="auth-actions">
+      ${!isLoggedIn ? `
+        <div class="auth-actions">
+          <button class="auth-btn google-btn" id="welcomeGoogle">
+            Continue with Google
+          </button>
 
-        <button
-          class="auth-btn google-btn"
-          id="welcomeGoogle"
-        >
-          Continue with Google
-        </button>
-
-        <button
-          class="auth-btn guest-btn"
-          id="welcomeGuest"
-        >
-          Continue as Guest
-        </button>
-
-      </div>
+          <button class="auth-btn guest-btn" id="welcomeGuest">
+            Continue as Guest
+          </button>
+        </div>
+      ` : ''}
     </div>
   `;
 
-  $('welcomeGoogle').onclick = googleLogin;
+  if (!isLoggedIn) {
+    $('welcomeGoogle').onclick = googleLogin;
 
-  $('welcomeGuest').onclick = () => {
-    if (!getActiveChat()) {
-      createChat();
-    } else {
-      renderChat();
-    }
+    $('welcomeGuest').onclick = () => {
+      if (!getActiveChat()) {
+        createChat();
+      } else {
+        renderChat();
+      }
 
-    typed.focus();
-  };
+      typed.focus();
+    };
+  }
 }
-
-/* =====================================
+ /* =====================================
    LOAD LOCAL CHATS
 ===================================== */
 
