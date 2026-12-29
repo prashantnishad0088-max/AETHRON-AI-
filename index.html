@@ -141,7 +141,45 @@ button{cursor:pointer}
  font-size:12px;
  color:#71809a;
 }
+.history-title {
+ flex:1;
+ min-width:0;
+ border:0;
+ background:transparent;
+ text-align:left;
+ color:#263750;
+ padding:7px 5px;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+ font-size:13px;
+}
 
+.rename-chat,
+.delete-chat {
+ border:0;
+ background:transparent;
+ padding:6px;
+ border-radius:6px;
+ font-size:15px;
+ flex:none;
+}
+
+.rename-chat {
+ color:#1769d2;
+}
+
+.delete-chat {
+ color:#d04444;
+}
+
+.rename-chat:hover {
+ background:#dceaff;
+}
+
+.delete-chat:hover {
+ background:#ffe5e5;
+}
 /* ACCOUNT */
 
 .account{
@@ -940,12 +978,17 @@ function loadLocalChats() {
 /* =====================================
    CLOUD LOAD
 ===================================== */
-
 async function loadCloudChats() {
   if (!currentUser || currentUser.isAnonymous) return;
 
   const uid = currentUser.uid;
   const token = currentLoadToken;
+
+  const deletedKey = 'aethron_deleted_chats_' + uid;
+  const deletedIds = JSON.parse(
+    localStorage.getItem(deletedKey) || '[]'
+  );
+  const deletedSet = new Set(deletedIds);
 
   const snap = await db.collection('users')
     .doc(uid)
@@ -958,18 +1001,21 @@ async function loadCloudChats() {
     !currentUser ||
     currentUser.uid !== uid ||
     token !== currentLoadToken
-  ) {
-    return;
-  }
+  ) return;
 
   const map = new Map();
 
   readChats(ACCOUNT_KEY + uid).forEach(item => {
     const chat = normalizeChat(item);
-    map.set(chat.id, chat);
+
+    if (!deletedSet.has(chat.id)) {
+      map.set(chat.id, chat);
+    }
   });
 
   snap.docs.forEach(doc => {
+    if (deletedSet.has(doc.id)) return;
+
     const cloud = normalizeChat({
       id: doc.id,
       ...doc.data()
@@ -977,10 +1023,7 @@ async function loadCloudChats() {
 
     const local = map.get(cloud.id);
 
-    if (
-      !local ||
-      chatTime(cloud) > chatTime(local)
-    ) {
+    if (!local || chatTime(cloud) > chatTime(local)) {
       map.set(cloud.id, cloud);
     }
   });
@@ -1001,21 +1044,23 @@ async function loadCloudChats() {
 /* =====================================
    MIGRATE GUEST CHATS
 ===================================== */
-
 async function migrateGuestChats() {
   if (!currentUser || currentUser.isAnonymous) return;
 
   const uid = currentUser.uid;
-  const guestChats = readChats(GUEST_KEY);
+  const migratedKey = 'aethron_guest_migrated_' + uid;
+  const migratedIds = JSON.parse(localStorage.getItem(migratedKey) || '[]');
 
-  if (!guestChats.length) return;
+  const guestChats = readChats(GUEST_KEY);
 
   for (const item of guestChats) {
     if (!currentUser || currentUser.uid !== uid) return;
 
     const chat = normalizeChat(item);
-    const ref = userChatRef(uid, chat.id);
 
+    if (migratedIds.includes(chat.id)) continue;
+
+    const ref = userChatRef(uid, chat.id);
     const existing = await ref.get();
 
     if (!existing.exists) {
@@ -1027,6 +1072,9 @@ async function migrateGuestChats() {
         )
       });
     }
+
+    migratedIds.push(chat.id);
+    localStorage.setItem(migratedKey, JSON.stringify(migratedIds));
   }
 
   await loadCloudChats();
@@ -1034,7 +1082,6 @@ async function migrateGuestChats() {
 /* =====================================
    CLOUD SYNC
 ===================================== */
-
 async function syncAllChats() {
   if (!currentUser || currentUser.isAnonymous) return;
 
@@ -1050,12 +1097,17 @@ async function syncAllChats() {
     do {
       syncRequested = false;
 
+      const deletedKey = 'aethron_deleted_chats_' + uid;
+      const deletedIds = new Set(
+        JSON.parse(localStorage.getItem(deletedKey) || '[]')
+      );
+
       const snapshot = chats.slice(0, 100);
 
       for (const chat of snapshot) {
-        if (!currentUser || currentUser.uid !== uid) {
-          return;
-        }
+        if (!currentUser || currentUser.uid !== uid) return;
+
+        if (deletedIds.has(chat.id)) continue;
 
         await userChatRef(uid, chat.id).set({
           title: String(chat.title || "New Chat").slice(0, 60),
@@ -1288,7 +1340,6 @@ function renderChat() {
 
     chatArea.scrollTop = chatArea.scrollHeight;
 }
-
 function renderHistory() {
     historyList.innerHTML = "";
 
@@ -1319,6 +1370,32 @@ function renderHistory() {
             closeSidebar();
         });
 
+        const renameButton = document.createElement("button");
+        renameButton.className = "rename-chat";
+        renameButton.textContent = "✏️";
+        renameButton.title = "Rename chat";
+
+        renameButton.addEventListener("click", event => {
+            event.stopPropagation();
+
+            const newTitle = prompt("Enter new chat name:", chat.title || "New Chat");
+
+            if (newTitle === null) return;
+
+            const cleanTitle = newTitle.trim();
+
+            if (!cleanTitle) {
+                alert("Chat name cannot be empty.");
+                return;
+            }
+
+            chat.title = cleanTitle.slice(0, 60);
+            chat.updatedAt = Date.now();
+
+            saveChats();
+            renderHistory();
+        });
+
         const deleteButton = document.createElement("button");
         deleteButton.className = "delete-chat";
         deleteButton.textContent = "×";
@@ -1330,23 +1407,36 @@ function renderHistory() {
         });
 
         row.appendChild(title);
+        row.appendChild(renameButton);
         row.appendChild(deleteButton);
+
         historyList.appendChild(row);
     });
 }
-async function deleteChat(chatId) {
+ async function deleteChat(chatId) {
     const chat = chats.find(item => item.id === chatId);
     if (!chat) return;
 
-    if (!confirm("Are you sure you want to delete this chat?")) {
-        return;
-    }
+    if (!confirm("Are you sure you want to delete this chat?")) return;
+
+    const user = auth.currentUser;
+    const uid = user && !user.isAnonymous ? user.uid : null;
 
     try {
-        if (auth.currentUser && !auth.currentUser.isAnonymous) {
-            await userChatRef(auth.currentUser.uid, chatId).delete();
+        // Mark chat as deleted
+        if (uid) {
+            const key = 'aethron_deleted_chats_' + uid;
+            const deletedIds = JSON.parse(localStorage.getItem(key) || '[]');
+
+            if (!deletedIds.includes(chatId)) {
+                deletedIds.push(chatId);
+                localStorage.setItem(key, JSON.stringify(deletedIds));
+            }
+
+            await userChatRef(uid, chatId).delete();
         }
 
+        // Remove from local history
         chats = chats.filter(item => item.id !== chatId);
 
         if (activeChatId === chatId) {
@@ -1366,7 +1456,7 @@ async function deleteChat(chatId) {
         console.error("Delete error:", error);
         alert("Chat delete nahi ho payi. Internet check karke dobara try karo.");
     }
-}
+ }
 /* END OF PART 3/4 */
 </script>
 
